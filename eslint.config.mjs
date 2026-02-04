@@ -136,7 +136,7 @@ export default defineConfig([
             },
           ],
 
-          "newlines-between": "always",
+          "newlines-between": "never",
         },
       ],
 
