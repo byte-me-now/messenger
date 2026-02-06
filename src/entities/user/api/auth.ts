@@ -3,6 +3,7 @@ import {
   getAuth,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  sendEmailVerification,
 } from "firebase/auth";
 import { FirebaseError } from "firebase/app";
 import firebaseApp from "@/shared/config/firebase/config.ts";
@@ -13,15 +14,23 @@ export const register = async ({ request }: ActionFunctionArgs) => {
   const fd = await request.formData();
 
   try {
-    await createUserWithEmailAndPassword(
+    const userCredential = await createUserWithEmailAndPassword(
       auth,
       String(fd.get("email")),
       String(fd.get("password")),
     );
+    const user = userCredential.user;
+
+    if (user) {
+      await sendEmailVerification(user);
+      console.log("Проверьте вашу почту");
+    }
 
     return redirect("/");
   } catch (error) {
     if (error instanceof FirebaseError) {
+      console.error(error.message, error.code);
+
       return error.code;
     }
   }

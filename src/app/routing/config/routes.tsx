@@ -1,10 +1,27 @@
 import { RouteObject } from "react-router-dom";
+import { lazy } from "react";
 import App from "@/app/App";
+import Layout from "@/app/routing/ui/Layout";
+import { register } from "@/entities/user/api/auth";
+
+const Register = lazy(() => import("@/pages/auth/sign-up/ui/SignUp.tsx"));
 
 const routes: RouteObject[] = [
   {
-    path: "/",
-    element: <App />,
+    element: <Layout />,
+    children: [
+      {
+        path: "/",
+        element: <App />,
+        children: [
+          {
+            path: "register",
+            element: <Register />,
+            action: register,
+          },
+        ],
+      },
+    ],
   },
 ];
 
