@@ -2,7 +2,7 @@ import { RouteObject } from "react-router-dom";
 import { lazy } from "react";
 import App from "@/app/App";
 import Layout from "@/app/routing/ui/Layout";
-import { register } from "@/entities/user/api/auth";
+import { register } from "@/features/auth/sign-up/api/register.ts";
 
 const Register = lazy(() => import("@/pages/auth/sign-up/ui/SignUp.tsx"));
 
