@@ -27,7 +27,7 @@ const LoginFormComponent = () => {
 
   return (
     <Form
-      className={"max-w-[600px] w-full mt-20"}
+      className={"max-w-[600px] w-full"}
       onSubmit={methods.handleSubmit(onSubmit)}
     >
       <Card isBlurred className={"w-full"}>
