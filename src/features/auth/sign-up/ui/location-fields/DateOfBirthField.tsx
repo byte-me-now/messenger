@@ -1,7 +1,7 @@
 import { Controller, useFormContext } from "react-hook-form";
 import { DatePicker } from "@heroui/date-picker";
 import { CalendarDate, parseDate } from "@internationalized/date";
-import { RegisterForm } from "@/features/auth/sign-up";
+import { RegisterForm } from "@/features/auth/sign-up/model/types";
 
 const DateOfBirthField = () => {
   const { control } = useFormContext<RegisterForm>();
