@@ -5,6 +5,7 @@ import Layout from "@/app/routing/ui/Layout";
 import { register } from "@/features/auth/sign-up/api/register.ts";
 
 const Register = lazy(() => import("@/pages/auth/sign-up/ui/SignUp.tsx"));
+const Login = lazy(() => import("@/pages/auth/sign-in/ui/SingIn.tsx"));
 
 const routes: RouteObject[] = [
   {
@@ -18,6 +19,10 @@ const routes: RouteObject[] = [
             path: "register",
             element: <Register />,
             action: register,
+          },
+          {
+            path: "login",
+            element: <Login />,
           },
         ],
       },
