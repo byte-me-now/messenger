@@ -7,7 +7,7 @@ const FormHeader = () => {
 
       <div className={"mt-2"}>
         <p className={"font-medium"}>
-          Уже есть аккаунт? <Link href={"#"}>Войти в аккаунт</Link>
+          Уже есть аккаунт? <Link href={"/login"}>Войти в аккаунт</Link>
         </p>
       </div>
     </div>

@@ -1,9 +1,7 @@
 import { ActionFunctionArgs, redirect } from "react-router-dom";
-import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword } from "firebase/auth";
 import { FirebaseError } from "firebase/app";
-import firebaseApp from "@/shared/config/firebase/config.ts";
-
-const auth = getAuth(firebaseApp);
+import { auth } from "@/shared/config/firebase/config.ts";
 
 export const login = async ({ request }: ActionFunctionArgs) => {
   const fd = await request.formData();
@@ -14,6 +12,8 @@ export const login = async ({ request }: ActionFunctionArgs) => {
       String(fd.get("email")),
       String(fd.get("password")),
     );
+
+    console.log("Успешный вход!");
 
     return redirect("/");
   } catch (error) {
