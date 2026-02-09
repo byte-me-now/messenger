@@ -7,6 +7,7 @@ import FormHeader from "./FormHeader";
 import EmailField from "./DataFields/EmailField.tsx";
 import PassField from "./DataFields/PassField";
 import { LoginForm } from "@/features/auth/sign-in/model/types.ts";
+import { ThemeSwitch } from "@/app/hero-ui/theme-switch.tsx";
 
 const LoginFormComponent = () => {
   // const methods = useForm({
@@ -33,6 +34,7 @@ const LoginFormComponent = () => {
       <Card isBlurred className={"w-full"}>
         <CardHeader className="flex justify-center">
           <FormHeader />
+          <ThemeSwitch className="absolute right-2 top-2" />
         </CardHeader>
 
         <CardBody className={"flex flex-col gap-3 mx-auto"}>

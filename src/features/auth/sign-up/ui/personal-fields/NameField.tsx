@@ -25,7 +25,7 @@ const NameField = () => {
       })}
       errorMessage={errors.name?.message}
       isInvalid={!!errors.name}
-      size={"lg"}
+      size={"sm"}
     />
   );
 };

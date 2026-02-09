@@ -15,7 +15,7 @@ const EmailField = () => {
       isInvalid={!!errors.email}
       label={"Почта"}
       placeholder={"email@vk.com"}
-      size={"lg"}
+      size={"sm"}
       type={"email"}
       {...register("email", {
         required: {

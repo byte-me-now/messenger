@@ -27,7 +27,7 @@ const PassField = ({ error, name, label }: PassFieldProps) => {
       errorMessage={error?.message}
       isInvalid={!!error}
       label={label}
-      size={"lg"}
+      size={"sm"}
       type={"password"}
       {...register(name, {
         required: "Заполните это поле.",

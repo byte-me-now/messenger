@@ -11,6 +11,7 @@ import {
   PersonalFields,
   FormHeader,
 } from "@/features/auth/sign-up";
+import { ThemeSwitch } from "@/app/hero-ui/theme-switch.tsx";
 
 const RegisterFormComponent = () => {
   const methods = useForm<RegisterForm>({
@@ -42,6 +43,7 @@ const RegisterFormComponent = () => {
       <Card isBlurred className={"w-full"}>
         <CardHeader className="flex justify-center">
           <FormHeader />
+          <ThemeSwitch className="absolute right-2 top-2" />
         </CardHeader>
 
         <CardBody className={"flex flex-col gap-3 mx-auto"}>

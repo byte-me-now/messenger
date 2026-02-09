@@ -14,7 +14,7 @@ const SurnameField = () => {
       isInvalid={!!errors.surname?.message}
       label={"Фамилия"}
       placeholder={"Антонова"}
-      size={"lg"}
+      size={"sm"}
       {...register("surname", {
         required: false,
         pattern: {
