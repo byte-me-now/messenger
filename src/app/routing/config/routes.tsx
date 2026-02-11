@@ -8,6 +8,7 @@ import { LazyWrapper } from "@/shared/ui";
 
 const Register = lazy(() => import("@/pages/auth/sign-up/ui/SignUp.tsx"));
 const Login = lazy(() => import("@/pages/auth/sign-in/ui/SingIn.tsx"));
+const Profile = lazy(() => import("@/pages/profile/Profile.tsx"));
 
 const routes: RouteObject[] = [
   {
@@ -34,6 +35,14 @@ const routes: RouteObject[] = [
               </LazyWrapper>
             ),
             action: login,
+          },
+          {
+            path: "profile",
+            element: (
+              <LazyWrapper>
+                <Profile />
+              </LazyWrapper>
+            ),
           },
         ],
       },
