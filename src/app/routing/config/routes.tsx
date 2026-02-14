@@ -1,14 +1,20 @@
 import { RouteObject } from "react-router-dom";
-import { lazy } from "react";
+import { ComponentType, lazy } from "react";
 import App from "@/app/App";
 import Layout from "@/app/routing/ui/Layout";
 import { register } from "@/features/auth/sign-up/api/register.ts";
 import { login } from "@/features/auth/sign-in/api/sign-in.ts";
 import { LazyWrapper } from "@/shared/ui";
-
+import { FooterLayout } from "@/shared/ui";
 const Register = lazy(() => import("@/pages/auth/sign-up/ui/SignUp.tsx"));
 const Login = lazy(() => import("@/pages/auth/sign-in/ui/SingIn.tsx"));
 const Profile = lazy(() => import("@/pages/profile/Profile.tsx"));
+
+const lazyFunc = (Component: ComponentType) => (
+  <LazyWrapper>
+    <Component />
+  </LazyWrapper>
+);
 
 const routes: RouteObject[] = [
   {
@@ -18,31 +24,18 @@ const routes: RouteObject[] = [
         path: "/",
         element: <App />,
         children: [
+          { path: "register", element: lazyFunc(Register), action: register },
+          { path: "login", element: lazyFunc(Login), action: login },
+
+          // ГРУППА С ФУТЕРОМ
           {
-            path: "register",
-            element: (
-              <LazyWrapper>
-                <Register />
-              </LazyWrapper>
-            ),
-            action: register,
-          },
-          {
-            path: "login",
-            element: (
-              <LazyWrapper>
-                <Login />
-              </LazyWrapper>
-            ),
-            action: login,
-          },
-          {
-            path: "profile",
-            element: (
-              <LazyWrapper>
-                <Profile />
-              </LazyWrapper>
-            ),
+            element: <FooterLayout />,
+            children: [
+              {
+                path: "profile",
+                element: lazyFunc(Profile),
+              },
+            ],
           },
         ],
       },
