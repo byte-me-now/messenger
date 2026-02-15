@@ -15,7 +15,7 @@ export const login = async ({ request }: ActionFunctionArgs) => {
 
     console.log("Успешный вход!");
 
-    return redirect("/");
+    return redirect("/profile");
   } catch (error) {
     if (error instanceof FirebaseError) {
       return error.code;

@@ -10,8 +10,12 @@ import {
   Pen,
   SunMoon,
 } from "lucide-react";
+import { ThemeSwitch } from "@/app/hero-ui/theme-switch.tsx";
+import { useUsername } from "@/entities/user/model/useUsername.ts";
 
 const Profile = () => {
+  const { name, surname } = useUsername() ?? {};
+
   return (
     <section className={"px-2"}>
       <div className={"text-center relative"}>
@@ -25,8 +29,9 @@ const Profile = () => {
         />
 
         <p className={"font-display text-3xl mt-3 text-white"}>
-          Арсений Кириллов
+          {name} {surname}
         </p>
+        <ThemeSwitch className={"absolute left-2 top-0"} />
         <Pen className={"absolute right-2 top-0 text-white"} />
       </div>
 

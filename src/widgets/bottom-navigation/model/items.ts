@@ -1,5 +1,4 @@
-import { UsersRound, MessagesSquare, CircleUserRound } from "lucide-react";
-
+import { UsersRound, CircleUserRound, MessageCircleMore } from "lucide-react";
 export const navConfig = [
   {
     label: "Друзья",
@@ -9,11 +8,11 @@ export const navConfig = [
   {
     label: "Чаты",
     href: "/",
-    Icon: MessagesSquare,
+    Icon: MessageCircleMore,
   },
   {
     label: "Профиль",
-    href: "/friends",
+    href: "/profile",
     Icon: CircleUserRound,
   },
 ] as const;
