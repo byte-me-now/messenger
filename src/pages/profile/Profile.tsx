@@ -10,7 +10,7 @@ import {
   Pen,
   SunMoon,
 } from "lucide-react";
-import { ThemeSwitch } from "@/app/hero-ui/theme-switch.tsx";
+import LogoutButton from "@/features/auth/log-out/ui/LogoutButton.tsx";
 import { useUsername } from "@/entities/user/model/useUsername.ts";
 
 const Profile = () => {
@@ -31,7 +31,7 @@ const Profile = () => {
         <p className={"font-display text-3xl mt-3 text-white"}>
           {name} {surname}
         </p>
-        <ThemeSwitch className={"absolute left-2 top-0"} />
+        <LogoutButton className={"absolute left-2 top-0 text-white"} />
         <Pen className={"absolute right-2 top-0 text-white"} />
       </div>
 
