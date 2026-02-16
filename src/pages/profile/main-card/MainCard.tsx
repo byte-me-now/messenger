@@ -12,6 +12,7 @@ const MainCard = () => {
               key={index}
               Icon={item.Icon}
               isLast={item.isLast}
+              name={item.name}
               text={item.text}
             />
           );

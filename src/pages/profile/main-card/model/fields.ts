@@ -24,6 +24,7 @@ export const mainFields: FieldItem[] = [
     Icon: SunMoon,
     text: "Внешний вид",
     isLast: true,
+    name: "theme",
   },
 ];
 

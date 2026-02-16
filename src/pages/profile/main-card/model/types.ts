@@ -4,4 +4,5 @@ export interface FieldItem {
   Icon: LucideIcon;
   text: string;
   isLast?: boolean;
+  name?: string;
 }
