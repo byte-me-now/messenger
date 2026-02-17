@@ -4,16 +4,15 @@ import { Divider } from "@heroui/divider";
 import { useThemeContext } from "@/pages/profile/model/user-context.ts";
 
 const CardField = ({ Icon, text, isLast, name }: FieldItem) => {
-  const { setIsThemeOpen, isThemeOpen } = useThemeContext();
+  const { setActiveOverlay } = useThemeContext();
 
   return (
     <>
       <button
         className={"flex justify-between"}
         onClick={() => {
-          console.log(name);
           if (name === "theme") {
-            setIsThemeOpen(!isThemeOpen);
+            setActiveOverlay(name);
           }
         }}
       >
