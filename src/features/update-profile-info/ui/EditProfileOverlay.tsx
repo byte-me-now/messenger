@@ -6,10 +6,25 @@ import { Button } from "@heroui/button";
 import { useThemeContext } from "@/pages/profile/model/user-context.ts";
 import { OVERLAYS } from "@/pages/profile/model/consts.ts";
 import { ProfileAvatar } from "@/shared/ui";
+import { uploadAvatar } from "@/features/update-profile-info/api/uploadAvatar.ts";
+import { getAuthSession } from "@/shared/lib/auth/getSession.ts";
 
 const EditProfileOverlay = (props: { onClose: () => void }) => {
   const { activeOverlay } = useThemeContext();
   const isOpen = activeOverlay === OVERLAYS.PROFILE;
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || e.target.files.length === 0) return;
+
+    const file = e.target.files[0];
+    const user = await getAuthSession();
+
+    if (user?.uid) {
+      const url = await uploadAvatar(file, user.uid);
+
+      console.log(url);
+    }
+  };
 
   return (
     <div
@@ -24,6 +39,7 @@ const EditProfileOverlay = (props: { onClose: () => void }) => {
         className={"hidden"}
         id={"avatar-upload"}
         type="file"
+        onChange={handleFileChange}
       />
       <label
         className={"relative w-max mx-auto block"}
@@ -55,12 +71,12 @@ const EditProfileOverlay = (props: { onClose: () => void }) => {
         </Button>
       </div>
       <button
-        className={"absolute top-0 left-2 font-semibold"}
+        className={"absolute top-0 left-2 font-semibold text-white"}
         onClick={props.onClose}
       >
         Отменить
       </button>
-      <button className={"absolute top-0 right-2 font-semibold"}>
+      <button className={"absolute top-0 right-2 font-semibold text-white"}>
         Сохранить
       </button>
     </div>
