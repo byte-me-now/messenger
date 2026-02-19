@@ -55,8 +55,8 @@ const EditProfileOverlay = (props: { onClose: () => void }) => {
       </label>
 
       <div className={"flex flex-col gap-2 mt-5"}>
-        <Input placeholder={"Имя"} size={"lg"} value={"Виктория"} />
-        <Input placeholder={"Фамилия"} size={"lg"} value={"Антонова"} />
+        <Input placeholder={"Имя"} size={"lg"} value={"Арсений"} />
+        <Input placeholder={"Фамилия"} size={"lg"} value={"Кириллов"} />
         <Textarea placeholder={"Напишите о себе"} size={"lg"} />
 
         <Select defaultSelectedKeys={["three"]} label={"Удалить профиль через"}>

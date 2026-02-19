@@ -4,14 +4,15 @@ export const uploadAvatar = async (file: File, userId: string) => {
   if (!file.type.startsWith("image/")) return;
   if (file.size > 2 * 1024 * 1024) return;
 
-  const path = `${userId}/avatar.png`;
+  const fileExt = file.name.split(".").pop();
+  const path = `${userId}/avatar.${fileExt}`;
 
   const { error } = await supabase.storage.from("avatar").upload(path, file, {
     upsert: true,
   });
 
   if (error) {
-    console.error(error);
+    console.error("Upload error", error);
 
     return null;
   }
