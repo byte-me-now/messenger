@@ -3,3 +3,4 @@ export interface UserInfo {
   surname: string;
   srcAvatar: string;
 }
+// сменить интерфейсы аватарки
