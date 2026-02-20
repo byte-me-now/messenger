@@ -7,4 +7,5 @@ export interface UserData {
   country: countryCode;
   created_at: string;
   dateOfBirth: string;
+  avatarUrl?: string;
 }

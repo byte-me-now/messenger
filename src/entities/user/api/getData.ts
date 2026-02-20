@@ -11,9 +11,9 @@ export const getData = async () => {
 
     if (docSnap.exists()) {
       localStorage.setItem("data", JSON.stringify(docSnap.data()));
-    }
 
-    return { uid: user.uid };
+      return docSnap.data();
+    }
   }
 
   return null;

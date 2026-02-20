@@ -4,12 +4,12 @@ import LogoutButton from "@/features/auth/log-out/ui/LogoutButton.tsx";
 import { useThemeContext } from "@/pages/profile/model/user-context.ts";
 import { ProfileAvatar } from "@/shared/ui";
 
-const UserInfo = ({ name, surname }: UserInfo) => {
+const UserInfo = ({ name, surname, srcAvatar }: UserInfo) => {
   const { setActiveOverlay } = useThemeContext();
 
   return (
     <div className={"text-center relative mt-5"}>
-      <ProfileAvatar />
+      <ProfileAvatar srcAvatar={srcAvatar} />
 
       <p className={"font-display text-3xl mt-3 text-white"}>
         {name} {surname}

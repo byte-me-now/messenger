@@ -33,7 +33,7 @@ export const register = async ({
     //   await sendEmailVerification(user);
     // }
 
-    return redirect("/login");
+    return redirect("/");
   } catch (error) {
     if (error instanceof FirebaseError) {
       return error.code;

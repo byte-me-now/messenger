@@ -3,14 +3,22 @@ import { Input } from "@heroui/input";
 import { Textarea } from "@heroui/input";
 import { Select, SelectItem } from "@heroui/select";
 import { Button } from "@heroui/button";
+import { useRevalidator } from "react-router-dom";
 import { useThemeContext } from "@/pages/profile/model/user-context.ts";
 import { OVERLAYS } from "@/pages/profile/model/consts.ts";
 import { ProfileAvatar } from "@/shared/ui";
 import { uploadAvatar } from "@/features/update-profile-info/api/uploadAvatar.ts";
 import { getAuthSession } from "@/shared/lib/auth/getSession.ts";
+import { saveAvatarUrl } from "@/features/update-profile-info/api/saveAvatarUrl.ts";
 
-const EditProfileOverlay = (props: { onClose: () => void }) => {
+interface ProfileOverlayProps {
+  onClose: () => void;
+  srcAvatar: string;
+}
+
+const EditProfileOverlay = ({ onClose, srcAvatar }: ProfileOverlayProps) => {
   const { activeOverlay } = useThemeContext();
+  const { revalidate } = useRevalidator();
   const isOpen = activeOverlay === OVERLAYS.PROFILE;
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -22,7 +30,14 @@ const EditProfileOverlay = (props: { onClose: () => void }) => {
     if (user?.uid) {
       const url = await uploadAvatar(file, user.uid);
 
-      console.log(url);
+      if (url) {
+        const response = await saveAvatarUrl(url, user.uid);
+
+        if (response) {
+          onClose();
+          revalidate();
+        }
+      }
     }
   };
 
@@ -45,7 +60,7 @@ const EditProfileOverlay = (props: { onClose: () => void }) => {
         className={"relative w-max mx-auto block"}
         htmlFor={"avatar-upload"}
       >
-        <ProfileAvatar />
+        <ProfileAvatar srcAvatar={srcAvatar} />
         <Camera
           className={
             "absolute bottom-0 right-0 block  p-1 bg-blue-500 rounded-[10px]"
@@ -72,7 +87,7 @@ const EditProfileOverlay = (props: { onClose: () => void }) => {
       </div>
       <button
         className={"absolute top-0 left-2 font-semibold text-white"}
-        onClick={props.onClose}
+        onClick={onClose}
       >
         Отменить
       </button>
