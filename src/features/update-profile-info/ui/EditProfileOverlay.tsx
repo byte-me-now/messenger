@@ -7,18 +7,26 @@ import { useRevalidator } from "react-router-dom";
 import { useThemeContext } from "@/pages/profile/model/user-context.ts";
 import { OVERLAYS } from "@/pages/profile/model/consts.ts";
 import { ProfileAvatar } from "@/shared/ui";
-import { uploadAvatar } from "@/features/update-profile-info/api/uploadAvatar.ts";
+import { uploadAvatar } from "@/features/update-profile-info/api/avatar/uploadAvatar.ts";
 import { getAuthSession } from "@/shared/lib/auth/getSession.ts";
-import { saveAvatarUrl } from "@/features/update-profile-info/api/saveAvatarUrl.ts";
+import { saveAvatarUrl } from "@/features/update-profile-info/api/avatar/saveAvatarUrl.ts";
 
 interface ProfileOverlayProps {
   onClose: () => void;
   srcAvatar: string;
+  name: string;
+  surname: string;
 }
 
-const EditProfileOverlay = ({ onClose, srcAvatar }: ProfileOverlayProps) => {
+const EditProfileOverlay = ({
+  onClose,
+  srcAvatar,
+  name,
+  surname,
+}: ProfileOverlayProps) => {
   const { activeOverlay } = useThemeContext();
   const { revalidate } = useRevalidator();
+
   const isOpen = activeOverlay === OVERLAYS.PROFILE;
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -29,6 +37,8 @@ const EditProfileOverlay = ({ onClose, srcAvatar }: ProfileOverlayProps) => {
 
     if (user?.uid) {
       const url = await uploadAvatar(file, user.uid);
+
+      console.log(url);
 
       if (url) {
         const response = await saveAvatarUrl(url, user.uid);
@@ -70,8 +80,8 @@ const EditProfileOverlay = ({ onClose, srcAvatar }: ProfileOverlayProps) => {
       </label>
 
       <div className={"flex flex-col gap-2 mt-5"}>
-        <Input placeholder={"Имя"} size={"lg"} value={"Арсений"} />
-        <Input placeholder={"Фамилия"} size={"lg"} value={"Кириллов"} />
+        <Input placeholder={"Имя"} size={"lg"} value={name} />
+        <Input placeholder={"Фамилия"} size={"lg"} value={surname} />
         <Textarea placeholder={"Напишите о себе"} size={"lg"} />
 
         <Select defaultSelectedKeys={["three"]} label={"Удалить профиль через"}>

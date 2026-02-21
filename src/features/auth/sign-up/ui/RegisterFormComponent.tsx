@@ -36,8 +36,6 @@ const RegisterFormComponent = () => {
     });
   };
 
-  // TODO Чекнуть изменение адаптивности при размерах экрана (items-center)
-
   return (
     <Form className={"max-w-[600px] w-full"} onSubmit={handleSubmit(onSubmit)}>
       <Card isBlurred className={"w-full"}>
