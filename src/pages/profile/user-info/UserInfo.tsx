@@ -18,9 +18,11 @@ const UserInfo = ({ name, surname, srcAvatar }: UserInfo) => {
       <p className={"font-display text-3xl mt-3 text-white"}>
         {name} {surname}
       </p>
-      <LogoutButton className={"absolute left-2 top-0 text-white"} />
+      <LogoutButton
+        className={"absolute left-2 top-0 text-white cursor-pointer"}
+      />
       <Pen
-        className={"absolute right-2 top-0 text-white"}
+        className={"absolute right-2 top-0 text-white cursor-pointer"}
         onClick={() => setActiveOverlay("profile")}
       />
 
