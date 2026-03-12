@@ -9,7 +9,7 @@ const CardField = ({ Icon, text, isLast, name }: FieldItem) => {
   return (
     <>
       <button
-        className={"flex justify-between"}
+        className={"flex justify-between cursor-pointer"}
         onClick={() => {
           if (name === "theme") {
             setActiveOverlay(name);

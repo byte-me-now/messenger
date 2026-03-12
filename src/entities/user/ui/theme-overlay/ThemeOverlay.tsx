@@ -19,7 +19,7 @@ const ThemeOverlay = (props: { onClose: () => void }) => {
     >
       <div>
         <button
-          className={"h-max absolute left-0 text-white "}
+          className={"h-max absolute left-0 text-white cursor-pointer "}
           onClick={props.onClose}
         >
           <ChevronLeft size={42} />

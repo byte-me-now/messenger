@@ -2,14 +2,8 @@ import { Input, Textarea } from "@heroui/input";
 import { Button } from "@heroui/button";
 import { Form } from "@heroui/form";
 import { ResetSubmitButtons, SelectedDeleteAcc } from "@/shared/ui";
+import { UpdateInfoFormProps } from "@/features/update-profile-info/model/types.ts";
 // TODO проверить все интерфейсы
-
-interface UpdateInfoFormProps {
-  name: string;
-  surname: string;
-  onClose: () => void;
-}
-
 export const FormUpdateInfo = ({
   name,
   surname,
