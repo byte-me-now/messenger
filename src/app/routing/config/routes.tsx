@@ -7,7 +7,7 @@ import { login } from "@/features/auth/sign-in/api/sign-in.ts";
 import { getData } from "@/entities/user/api/getData.ts";
 import { LazyWrapper } from "@/shared/ui";
 import { FooterLayout } from "@/shared/ui";
-import onlyLoggedOut from "@/shared/lib/auth/onlyLoggedOut.ts";
+import { onlyLoggedOut, AuthLayout, onlyLogged } from "@/shared/lib/auth";
 const Register = lazy(() => import("@/pages/auth/sign-up/ui/SignUp.tsx"));
 const Login = lazy(() => import("@/pages/auth/sign-in/ui/SingIn.tsx"));
 const Profile = lazy(() => import("@/pages/profile/Profile.tsx"));
@@ -26,6 +26,11 @@ const routes: RouteObject[] = [
         path: "/",
         element: <App />,
         children: [
+          {
+            index: true,
+            element: <AuthLayout />,
+            loader: onlyLogged,
+          },
           {
             path: "register",
             element: lazyFunc(Register),

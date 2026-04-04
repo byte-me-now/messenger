@@ -1,6 +1,6 @@
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/shared/config/firebase/config";
-import { getAuthSession } from "@/shared/lib/auth/getSession.ts";
+import { getAuthSession } from "@/shared/lib/auth";
 
 export const getData = async () => {
   const user = await getAuthSession();

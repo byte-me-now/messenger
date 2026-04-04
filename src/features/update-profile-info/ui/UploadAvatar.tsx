@@ -1,7 +1,7 @@
 import { Camera } from "lucide-react";
 import React from "react";
 import { ProfileAvatar } from "@/shared/ui";
-import { getAuthSession } from "@/shared/lib/auth/getSession.ts";
+import { getAuthSession } from "@/shared/lib/auth";
 import { uploadAvatar } from "@/features/update-profile-info/api/avatar/uploadAvatar.ts";
 import { saveAvatarUrl } from "@/features/update-profile-info/api/avatar/saveAvatarUrl.ts";
 import { UploadAvatarProps } from "@/features/update-profile-info/model/types.ts";

@@ -1,5 +1,5 @@
 import { redirect } from "react-router-dom";
-import { getAuthSession } from "@/shared/lib/auth/getSession.ts";
+import { getAuthSession } from "@/shared/lib/auth";
 
 const onlyLoggedOut = async () => {
   const user = await getAuthSession();
