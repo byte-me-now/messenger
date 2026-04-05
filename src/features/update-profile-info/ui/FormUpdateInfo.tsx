@@ -1,7 +1,7 @@
 import { Input, Textarea } from "@heroui/input";
 import { Button } from "@heroui/button";
 import { Form } from "@heroui/form";
-import { redirect, useLoaderData } from "react-router-dom";
+import { useLoaderData } from "react-router-dom";
 import React, { useState } from "react";
 import updateUserInfo from "@/features/update-profile-info/api/info/updateUserInfo.ts";
 import { ResetSubmitButtons, SelectedDeleteAcc } from "@/shared/ui";
@@ -14,7 +14,7 @@ export const FormUpdateInfo = ({ onClose }: UpdateInfoFormProps) => {
   const [formData, setFormData] = useState({
     name: initialData.name,
     surname: initialData.surname,
-    bio: "",
+    bio: initialData.bio,
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -27,10 +27,7 @@ export const FormUpdateInfo = ({ onClose }: UpdateInfoFormProps) => {
     e.preventDefault();
     const user = await getAuthSession();
 
-    console.log(user);
-
     if (user?.uid) {
-      console.log(23123);
       await updateUserInfo({
         name: formData.name,
         surname: formData.surname,
@@ -38,7 +35,7 @@ export const FormUpdateInfo = ({ onClose }: UpdateInfoFormProps) => {
         userId: user.uid,
       });
 
-      return redirect("/profile");
+      location.reload();
     }
   };
 
@@ -58,7 +55,13 @@ export const FormUpdateInfo = ({ onClose }: UpdateInfoFormProps) => {
         value={formData.surname}
         onChange={handleChange}
       />
-      <Textarea placeholder={"Напишите о себе"} size={"lg"} />
+      <Textarea
+        name={"bio"}
+        placeholder={"Напишите о себе"}
+        size={"lg"}
+        value={formData.bio}
+        onChange={handleChange}
+      />
       <SelectedDeleteAcc />
 
       <Button className={"font-semibold text-md text-red-400 mx-auto"}>

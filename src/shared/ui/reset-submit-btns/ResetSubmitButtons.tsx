@@ -1,6 +1,6 @@
 interface ResetSubmitButtonsProps {
   onCloseAction: () => void;
-  onSubmitAction?: () => void;
+  onSubmitAction: (e: React.FormEvent) => void | Promise<any>;
   onCloseText: string;
   onSubmitText?: string;
 }

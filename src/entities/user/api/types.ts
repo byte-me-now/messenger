@@ -8,4 +8,5 @@ export interface UserData {
   created_at: string;
   dateOfBirth: string;
   avatarUrl?: string;
+  bio?: string;
 }
