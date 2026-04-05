@@ -1,13 +1,9 @@
 export interface ProfileOverlayProps {
   onClose: () => void;
   srcAvatar: string;
-  name: string;
-  surname: string;
 }
 
 export interface UpdateInfoFormProps {
-  name: string;
-  surname: string;
   onClose: () => void;
 }
 

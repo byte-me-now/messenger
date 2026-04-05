@@ -23,6 +23,7 @@ const ResetSubmitButtons = (props: ResetSubmitButtonsProps) => {
           "absolute top-0 right-2 font-semibold text-white cursor-pointer"
         }
         type={"submit"}
+        onClick={props.onSubmitAction}
       >
         {props.onSubmitText}
       </button>

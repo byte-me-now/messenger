@@ -5,12 +5,7 @@ import UploadAvatar from "@/features/update-profile-info/ui/UploadAvatar.tsx";
 import { FormUpdateInfo } from "@/features/update-profile-info/ui/FormUpdateInfo.tsx";
 import { ProfileOverlayProps } from "@/features/update-profile-info/model/types.ts";
 
-const EditProfileOverlay = ({
-  onClose,
-  srcAvatar,
-  name,
-  surname,
-}: ProfileOverlayProps) => {
+const EditProfileOverlay = ({ onClose, srcAvatar }: ProfileOverlayProps) => {
   const { activeOverlay } = useThemeContext();
   const { revalidate } = useRevalidator();
 
@@ -30,7 +25,7 @@ const EditProfileOverlay = ({
         onClose={onClose}
       />
 
-      <FormUpdateInfo name={name} surname={surname} onClose={onClose} />
+      <FormUpdateInfo onClose={onClose} />
     </div>
   );
 };

@@ -1,7 +1,7 @@
 import { redirect } from "react-router-dom";
 import { getAuthSession } from "@/shared/lib/auth";
 
-const onlyLogged = async () => {
+const checkAuth = async () => {
   const user = await getAuthSession();
 
   if (user) return redirect("/profile");
@@ -9,4 +9,4 @@ const onlyLogged = async () => {
   return redirect("/login");
 };
 
-export default onlyLogged;
+export default checkAuth;

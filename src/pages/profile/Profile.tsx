@@ -34,9 +34,7 @@ const Profile = () => {
         <MainCard />
         <ThemeOverlay onClose={closeOverlay} />
         <EditProfileOverlay
-          name={name}
           srcAvatar={avatarUrl ?? ""}
-          surname={surname}
           onClose={closeOverlay}
         />
       </OverlayContext.Provider>
