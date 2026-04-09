@@ -8,38 +8,63 @@ import {
   Button,
 } from "@heroui/react";
 import { LockKeyhole } from "lucide-react";
+import { Dispatch, SetStateAction } from "react";
+import { Form } from "@heroui/form";
 
 interface PassModalProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
+  setPassword: Dispatch<SetStateAction<string>>;
 }
 
-const PassModal = ({ isOpen, onOpenChange }: PassModalProps) => (
-  <Modal
-    backdrop={"blur"}
-    classNames={{
-      wrapper: "px-2",
-      base: "bg-transparent shadow-none",
-      closeButton: "cursor-pointer",
-    }}
-    isOpen={isOpen}
-    placement={"center"}
-    size={"sm"}
-    onOpenChange={onOpenChange}
-  >
-    <ModalContent className={"bg-white dark:bg-black"}>
-      <ModalHeader className={"text-black dark:text-white flex flex-col gap-5"}>
-        <LockKeyhole />
-        <p>Для удаления аккаунта введите пароль</p>
-      </ModalHeader>
-      <ModalBody>
-        <Input placeholder={"Пароль"} type={"password"} />
-      </ModalBody>
-      <ModalFooter>
-        <Button className={"bg-red-400 text-white w-full"}>Удалить</Button>
-      </ModalFooter>
-    </ModalContent>
-  </Modal>
-);
+interface formValues {
+  password: string;
+}
+
+const PassModal = ({ isOpen, onOpenChange, setPassword }: PassModalProps) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const data = Object.fromEntries(
+      formData.entries(),
+    ) as unknown as formValues;
+
+    setPassword(data.password);
+  };
+
+  return (
+    <Modal
+      backdrop={"blur"}
+      classNames={{
+        wrapper: "px-2",
+        base: "bg-transparent shadow-none",
+        closeButton: "cursor-pointer",
+      }}
+      isOpen={isOpen}
+      placement={"center"}
+      size={"sm"}
+      onOpenChange={onOpenChange}
+    >
+      <ModalContent className={"bg-white dark:bg-black"}>
+        <ModalHeader
+          className={"text-black dark:text-white flex flex-col gap-5"}
+        >
+          <LockKeyhole />
+          <p>Для удаления аккаунта введите пароль</p>
+        </ModalHeader>
+        <Form onSubmit={handleSubmit}>
+          <ModalBody>
+            <Input name={"password"} placeholder={"Пароль"} type={"password"} />
+          </ModalBody>
+          <ModalFooter>
+            <Button className={"bg-red-400 text-white w-full"} type={"submit"}>
+              Удалить
+            </Button>
+          </ModalFooter>
+        </Form>
+      </ModalContent>
+    </Modal>
+  );
+};
 
 export default PassModal;

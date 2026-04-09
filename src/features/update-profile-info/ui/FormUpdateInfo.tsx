@@ -2,7 +2,7 @@ import { Input, Textarea } from "@heroui/input";
 import { Button } from "@heroui/button";
 import { Form } from "@heroui/form";
 import { useLoaderData } from "react-router-dom";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useDisclosure } from "@heroui/react";
 import updateUserInfo from "@/features/update-profile-info/api/info/updateUserInfo.ts";
 import { ResetSubmitButtons, SelectedDeleteAcc } from "@/shared/ui";
@@ -16,6 +16,7 @@ import { PassModal } from "@/shared/ui";
 export const FormUpdateInfo = ({ onClose }: UpdateInfoFormProps) => {
   const initialData = useLoaderData() as UserData;
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  const [password, setPassword] = useState("");
 
   const [formData, setFormData] = useState({
     name: initialData.name,
@@ -28,6 +29,11 @@ export const FormUpdateInfo = ({ onClose }: UpdateInfoFormProps) => {
 
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
+
+  useEffect(() => {
+    // TODO отправить данные на FIREBASE
+  }, [setPassword]);
+  s;
 
   const callUpdateInfo = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,7 +96,11 @@ export const FormUpdateInfo = ({ onClose }: UpdateInfoFormProps) => {
         />
       </Form>
 
-      <PassModal isOpen={isOpen} onOpenChange={onOpenChange} />
+      <PassModal
+        isOpen={isOpen}
+        setPassword={setPassword}
+        onOpenChange={onOpenChange}
+      />
     </>
   );
 };
