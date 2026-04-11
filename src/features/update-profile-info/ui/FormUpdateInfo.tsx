@@ -45,10 +45,6 @@ export const FormUpdateInfo = ({ onClose }: UpdateInfoFormProps) => {
     }
   };
 
-  const handleDeleteAcc = () => {
-    onOpen();
-  };
-
   return (
     <>
       <Form className={"flex flex-col gap-2 mt-5"}>
@@ -77,7 +73,7 @@ export const FormUpdateInfo = ({ onClose }: UpdateInfoFormProps) => {
 
         <Button
           className={"font-semibold text-md text-red-400 mx-auto"}
-          onPress={handleDeleteAcc}
+          onPress={onOpen}
         >
           Удалить профиль
         </Button>

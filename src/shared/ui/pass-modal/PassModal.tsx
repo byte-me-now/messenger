@@ -9,6 +9,8 @@ import {
 } from "@heroui/react";
 import { LockKeyhole } from "lucide-react";
 import { Form } from "@heroui/form";
+import { useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { deleteUserAccount } from "@/features/auth/delete-user/api.ts";
 
 interface PassModalProps {
@@ -21,6 +23,9 @@ interface formValues {
 }
 
 const PassModal = ({ isOpen, onOpenChange }: PassModalProps) => {
+  const navigate = useNavigate();
+  const [inputError, setInputError] = useState(false);
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
@@ -29,7 +34,13 @@ const PassModal = ({ isOpen, onOpenChange }: PassModalProps) => {
     ) as unknown as formValues;
     const password = data.password;
 
-    await deleteUserAccount(password);
+    const result = await deleteUserAccount(password);
+
+    if (result?.error) {
+      return setInputError(true);
+    }
+
+    return navigate("/login");
   };
 
   return (
@@ -53,8 +64,15 @@ const PassModal = ({ isOpen, onOpenChange }: PassModalProps) => {
           <p>Для удаления аккаунта введите пароль</p>
         </ModalHeader>
         <Form onSubmit={handleSubmit}>
-          <ModalBody>
-            <Input name={"password"} placeholder={"Пароль"} type={"password"} />
+          <ModalBody className={"w-full"}>
+            <Input
+              errorMessage="Неправильный пароль"
+              isInvalid={inputError}
+              name={"password"}
+              placeholder={"Пароль"}
+              size={"lg"}
+              type={"password"}
+            />
           </ModalBody>
           <ModalFooter>
             <Button className={"bg-red-400 text-white w-full"} type={"submit"}>

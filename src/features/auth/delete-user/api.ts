@@ -9,24 +9,26 @@ export const deleteUserAccount = async (password: string) => {
   const user = await getAuthSession();
 
   if (user) {
-    try {
-      const email = user.email;
+    const email = user.email;
 
-      if (email) {
-        const credential = EmailAuthProvider.credential(email, password);
+    if (email) {
+      const credential = EmailAuthProvider.credential(email, password);
 
-        await reauthenticateWithCredential(user, credential);
-        await deleteUser(user);
-        console.log("Аккаунт успешно удален братааан !");
-
-        return true;
-      }
-    } catch (e) {
-      console.error(e);
-
-      return false;
+      reauthenticateWithCredential(user, credential)
+        .then(() => {
+          deleteUser(user)
+            .then(() => {
+              return { status: true };
+            })
+            .catch((err) => {
+              return { status: false, error: err.code };
+            });
+        })
+        .catch((err) => {
+          return { status: false, error: err.code };
+        });
     }
   }
 
-  console.error("Ошибка при получения пользователя");
+  return { status: false, error: "Ошибка при получении пользователя. api.ts" };
 };
