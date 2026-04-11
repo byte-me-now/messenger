@@ -8,28 +8,28 @@ import {
   Button,
 } from "@heroui/react";
 import { LockKeyhole } from "lucide-react";
-import { Dispatch, SetStateAction } from "react";
 import { Form } from "@heroui/form";
+import { deleteUserAccount } from "@/features/auth/delete-user/api.ts";
 
 interface PassModalProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-  setPassword: Dispatch<SetStateAction<string>>;
 }
 
 interface formValues {
   password: string;
 }
 
-const PassModal = ({ isOpen, onOpenChange, setPassword }: PassModalProps) => {
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+const PassModal = ({ isOpen, onOpenChange }: PassModalProps) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const data = Object.fromEntries(
       formData.entries(),
     ) as unknown as formValues;
+    const password = data.password;
 
-    setPassword(data.password);
+    await deleteUserAccount(password);
   };
 
   return (
