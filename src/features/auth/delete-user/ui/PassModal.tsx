@@ -11,7 +11,13 @@ import { LockKeyhole } from "lucide-react";
 import { Form } from "@heroui/form";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { deleteUserAccount } from "@/features/auth/delete-user/api.ts";
+import {
+  deleteUserAccount,
+  deleteFirestoreInfo,
+  deleteSupabaseAvatar,
+} from "@/features/auth/delete-user/api";
+import { filterAuthErrors } from "@/shared/lib/auth/filterAuthErrors.ts";
+import { getAuthSession } from "@/shared/lib/auth";
 
 interface PassModalProps {
   isOpen: boolean;
@@ -24,23 +30,37 @@ interface formValues {
 
 const PassModal = ({ isOpen, onOpenChange }: PassModalProps) => {
   const navigate = useNavigate();
+
   const [inputError, setInputError] = useState(false);
+  const [inputErrorMessage, setInputErrorMessage] = useState("");
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const user = await getAuthSession();
     const formData = new FormData(e.currentTarget);
     const data = Object.fromEntries(
       formData.entries(),
     ) as unknown as formValues;
     const password = data.password;
 
-    const result = await deleteUserAccount(password);
-
-    if (result?.error) {
-      return setInputError(true);
+    if (!user || !user.email) {
+      return { status: false, error: "Пользователь не найден" };
     }
 
-    return navigate("/login");
+    await deleteFirestoreInfo(user.uid);
+    await deleteSupabaseAvatar(user.uid);
+    const result = await deleteUserAccount(password, user);
+
+    if (result?.status === true) {
+      navigate("/login");
+      onOpenChange(false);
+    } else {
+      const publicErrorMessage =
+        filterAuthErrors(result.error) || "Неизвестная ошибка";
+
+      setInputError(true);
+      setInputErrorMessage(publicErrorMessage);
+    }
   };
 
   return (
@@ -63,15 +83,21 @@ const PassModal = ({ isOpen, onOpenChange }: PassModalProps) => {
           <LockKeyhole />
           <p>Для удаления аккаунта введите пароль</p>
         </ModalHeader>
-        <Form onSubmit={handleSubmit}>
+        <Form validationBehavior="native" onSubmit={handleSubmit}>
           <ModalBody className={"w-full"}>
             <Input
-              errorMessage="Неправильный пароль"
+              errorMessage={inputErrorMessage}
               isInvalid={inputError}
               name={"password"}
               placeholder={"Пароль"}
               size={"lg"}
               type={"password"}
+              onValueChange={() => {
+                if (inputError) {
+                  setInputError(false);
+                  setInputErrorMessage("");
+                }
+              }}
             />
           </ModalBody>
           <ModalFooter>
