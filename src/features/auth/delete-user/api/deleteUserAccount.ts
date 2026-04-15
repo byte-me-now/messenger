@@ -4,6 +4,7 @@ import {
   reauthenticateWithCredential,
   User,
 } from "firebase/auth";
+import { deleteFirestoreInfo } from "@/features/auth/delete-user/api/index.ts";
 
 const deleteUserAccount = async (password: string, user: User) => {
   try {
@@ -13,13 +14,14 @@ const deleteUserAccount = async (password: string, user: User) => {
     const credential = EmailAuthProvider.credential(user.email, password);
 
     await reauthenticateWithCredential(user, credential); // обновление сессии пользователя
-    await deleteUser(user);
+    await deleteFirestoreInfo(user.uid); // удаление данных из FireStore
+    await deleteUser(user); // удаление аккаунта в Auth
 
     return { status: true };
   } catch (err: any) {
     console.error("Delete Auth User Error:", err);
 
-    return { status: false, error: err.code || err.message };
+    throw { message: err.code || err.message };
   }
 };
 

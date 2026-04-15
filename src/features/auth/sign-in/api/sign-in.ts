@@ -13,8 +13,6 @@ export const login = async ({ request }: ActionFunctionArgs) => {
       String(fd.get("password")),
     );
 
-    console.log("Успешный вход!");
-
     return redirect("/profile");
   } catch (error) {
     if (error instanceof FirebaseError) {

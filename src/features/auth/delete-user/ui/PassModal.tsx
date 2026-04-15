@@ -31,9 +31,8 @@ const PassModal = ({ isOpen, onOpenChange }: PassModalProps) => {
     const data = Object.fromEntries(formData.entries()) as unknown as {
       password: string;
     };
-    const password = data.password;
 
-    const result = await deleteAuth(password);
+    const result = await deleteAuth(data.password);
 
     if (result?.status === true) {
       navigate("/login");

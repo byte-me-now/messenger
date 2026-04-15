@@ -27,8 +27,6 @@ export const register = async ({
       created_at: new Date().toISOString(),
     });
 
-    console.log("Успешная регистрация!");
-
     // if (user) {
     //   await sendEmailVerification(user);
     // }

@@ -1,8 +1,8 @@
 import { Input, Textarea } from "@heroui/input";
 import { Button } from "@heroui/button";
 import { Form } from "@heroui/form";
-import { useLoaderData } from "react-router-dom";
-import React, { useState } from "react";
+import { useLoaderData, useRevalidator } from "react-router-dom";
+import React from "react";
 import { useDisclosure } from "@heroui/react";
 import updateUserInfo from "@/features/update-profile-info/api/info/updateUserInfo.ts";
 import { ResetSubmitButtons, SelectedDeleteAcc } from "@/shared/ui";
@@ -11,63 +11,50 @@ import { UserData } from "@/entities/user/api/types.ts";
 import { getAuthSession } from "@/shared/lib/auth";
 import { PassModal } from "@/features/auth/delete-user";
 
-// TODO упростить код
-
 export const FormUpdateInfo = ({ onClose }: UpdateInfoFormProps) => {
   const initialData = useLoaderData() as UserData;
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  const { revalidate } = useRevalidator();
 
-  const [formData, setFormData] = useState({
-    name: initialData.name,
-    surname: initialData.surname,
-    bio: initialData.bio,
-  });
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const callUpdateInfo = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<any>) => {
     e.preventDefault();
+
+    const data = Object.fromEntries(new FormData(e.currentTarget));
     const user = await getAuthSession();
 
     if (user?.uid) {
       await updateUserInfo({
-        name: formData.name,
-        surname: formData.surname,
-        bio: formData.bio ? formData.bio : "",
+        name: data.name as string,
+        surname: data.surname as string,
+        bio: (data.bio as string) || "",
         userId: user.uid,
       });
 
-      location.reload();
+      revalidate();
+      onClose();
     }
   };
 
   return (
     <>
-      <Form className={"flex flex-col gap-2 mt-5"}>
+      <Form className={"flex flex-col gap-2 mt-5"} onSubmit={handleSubmit}>
         <Input
+          defaultValue={initialData.name}
           name={"name"}
           placeholder={"Имя"}
           size={"lg"}
-          value={formData.name}
-          onChange={handleChange}
         />
         <Input
+          defaultValue={initialData.surname}
           name={"surname"}
           placeholder={"Фамилия"}
           size={"lg"}
-          value={formData.surname}
-          onChange={handleChange}
         />
         <Textarea
+          defaultValue={initialData.bio}
           name={"bio"}
           placeholder={"Напишите о себе"}
           size={"lg"}
-          value={formData.bio}
-          onChange={handleChange}
         />
         <SelectedDeleteAcc />
 
@@ -81,7 +68,6 @@ export const FormUpdateInfo = ({ onClose }: UpdateInfoFormProps) => {
         <ResetSubmitButtons
           onCloseAction={onClose}
           onCloseText={"Отменить"}
-          onSubmitAction={callUpdateInfo}
           onSubmitText={"Сохранить"}
         />
       </Form>

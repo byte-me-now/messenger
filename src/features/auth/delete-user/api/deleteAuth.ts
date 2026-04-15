@@ -1,6 +1,5 @@
 import {
   deleteUserAccount,
-  deleteFirestoreInfo,
   deleteSupabaseAvatar,
 } from "@/features/auth/delete-user/api";
 import { getAuthSession } from "@/shared/lib/auth";
@@ -14,14 +13,13 @@ const deleteAuth = async (password: string) => {
     }
 
     await deleteUserAccount(password, user);
-    await deleteFirestoreInfo(user.uid);
     await deleteSupabaseAvatar(user.uid);
 
     return { status: true };
   } catch (err: any) {
     console.error("Delete account error:", err);
 
-    return { status: false, error: err.code || err.message };
+    return { status: false, error: err.message };
   }
 };
 
