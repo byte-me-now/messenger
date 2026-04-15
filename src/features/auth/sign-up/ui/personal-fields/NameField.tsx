@@ -12,7 +12,7 @@ const NameField = () => {
     <Input
       isRequired
       label={"Имя"}
-      placeholder={"Виктория"}
+      placeholder={"Иван"}
       {...register("name", {
         required: {
           value: true,

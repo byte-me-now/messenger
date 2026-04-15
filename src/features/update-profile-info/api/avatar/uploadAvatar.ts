@@ -8,9 +8,8 @@ export const uploadAvatar = async (file: File, userId: string) => {
 
   await removeAvatars(userId);
   const compressedAvatar = await avatarCompress(file);
-  const path = formatAvatarName(file.name, userId);
+  const path = formatAvatarName("avatar", userId);
 
-  console.log(2);
   await supabase.storage.from("avatar").upload(path, compressedAvatar, {
     upsert: true,
   });

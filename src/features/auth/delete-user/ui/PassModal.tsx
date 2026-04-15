@@ -11,21 +11,12 @@ import { LockKeyhole } from "lucide-react";
 import { Form } from "@heroui/form";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import {
-  deleteUserAccount,
-  deleteFirestoreInfo,
-  deleteSupabaseAvatar,
-} from "@/features/auth/delete-user/api";
+import { deleteAuth } from "@/features/auth/delete-user";
 import { filterAuthErrors } from "@/shared/lib/auth/filterAuthErrors.ts";
-import { getAuthSession } from "@/shared/lib/auth";
 
 interface PassModalProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
-}
-
-interface formValues {
-  password: string;
 }
 
 const PassModal = ({ isOpen, onOpenChange }: PassModalProps) => {
@@ -36,20 +27,13 @@ const PassModal = ({ isOpen, onOpenChange }: PassModalProps) => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const user = await getAuthSession();
     const formData = new FormData(e.currentTarget);
-    const data = Object.fromEntries(
-      formData.entries(),
-    ) as unknown as formValues;
+    const data = Object.fromEntries(formData.entries()) as unknown as {
+      password: string;
+    };
     const password = data.password;
 
-    if (!user || !user.email) {
-      return { status: false, error: "Пользователь не найден" };
-    }
-
-    await deleteFirestoreInfo(user.uid);
-    await deleteSupabaseAvatar(user.uid);
-    const result = await deleteUserAccount(password, user);
+    const result = await deleteAuth(password);
 
     if (result?.status === true) {
       navigate("/login");

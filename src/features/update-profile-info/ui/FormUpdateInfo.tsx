@@ -9,7 +9,7 @@ import { ResetSubmitButtons, SelectedDeleteAcc } from "@/shared/ui";
 import { UpdateInfoFormProps } from "@/features/update-profile-info/model/types.ts";
 import { UserData } from "@/entities/user/api/types.ts";
 import { getAuthSession } from "@/shared/lib/auth";
-import { PassModal } from "@/shared/ui";
+import { PassModal } from "@/features/auth/delete-user";
 
 // TODO упростить код
 
