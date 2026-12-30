@@ -1,55 +1,65 @@
 import { Camera } from "lucide-react";
-import React from "react";
+import { useState, ChangeEvent } from "react";
+import { uploadAvatar } from "../api/avatar/uploadAvatar";
+import { saveAvatarUrl } from "../api/avatar/saveAvatarUrl";
+import { UploadAvatarProps } from "../model/types";
+import { removeAvatars } from "../api/avatar/removeAvatars";
+import { useAccount } from "@/entities/user/model/useUsername";
 import { ProfileAvatar } from "@/shared/ui";
-import { getAuthSession } from "@/shared/lib/auth";
-import { uploadAvatar } from "@/features/update-profile-info/api/avatar/uploadAvatar.ts";
-import { saveAvatarUrl } from "@/features/update-profile-info/api/avatar/saveAvatarUrl.ts";
-import { UploadAvatarProps } from "@/features/update-profile-info/model/types.ts";
 
-const UploadAvatar = (props: UploadAvatarProps) => {
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || e.target.files.length === 0) return;
+export default function UploadAvatar({
+  srcAvatar,
+  revalidate,
+}: UploadAvatarProps) {
+  const { id } = useAccount();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
 
-    const file = e.target.files[0];
-    const user = await getAuthSession();
+  async function change(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
 
-    if (user?.uid) {
-      const url = await uploadAvatar(file, user.uid);
+    if (!file) return;
+    e.target.value = "";
+    setBusy(true);
+    setError(false);
+    try {
+      const url = await uploadAvatar(file, id);
 
-      if (url) {
-        const response = await saveAvatarUrl(url, user.uid);
-
-        if (response) {
-          props.onClose();
-          props.revalidate();
-        }
-      }
+      await saveAvatarUrl(url, id);
+      revalidate();
+      if (srcAvatar) await removeAvatars(id, srcAvatar);
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
     }
-  };
+  }
 
   return (
-    <>
-      <input
-        accept={"image/*"}
-        className={"hidden"}
-        id={"avatar-upload"}
-        type="file"
-        onChange={handleFileChange}
-      />
-      <label
-        className={"relative w-max mx-auto block"}
-        htmlFor={"avatar-upload"}
-      >
-        <ProfileAvatar srcAvatar={props.srcAvatar} />
+    <div className="text-center">
+      <label className="relative mx-auto block w-fit cursor-pointer">
+        <input
+          accept="image/*"
+          aria-label="Загрузить аватар"
+          className="peer sr-only"
+          disabled={busy}
+          type="file"
+          onChange={change}
+        />
+        <ProfileAvatar srcAvatar={srcAvatar} />
         <Camera
-          className={
-            "absolute bottom-0 right-0 block  p-1 bg-blue-500 rounded-[10px]"
-          }
-          size={28}
+          className="absolute right-0 bottom-0 rounded-xl bg-brand p-1.5 text-white peer-focus-visible:ring"
+          size={32}
         />
       </label>
-    </>
+      <p className="mt-2 text-xs text-muted">
+        {busy ? "Загрузка…" : "Фото обновляется сразу"}
+      </p>
+      {error && (
+        <p className="error-text" role="alert">
+          Не удалось обновить фото
+        </p>
+      )}
+    </div>
   );
-};
-
-export default UploadAvatar;
+}

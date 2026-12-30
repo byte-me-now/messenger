@@ -1,18 +1,23 @@
-import { RouteObject } from "react-router-dom";
+import { RouteObject, Navigate } from "react-router-dom";
 import { ComponentType, lazy } from "react";
+import Layout from "../ui/Layout";
+import AuthLayout from "../ui/AuthLayout";
+import LoadError from "../ui/LoadError";
+import MessengerLayout from "../ui/MessengerLayout";
 import App from "@/app/App";
-import Layout from "@/app/routing/ui/Layout";
-import AuthLayout from "@/app/routing/ui/AuthLayout.tsx";
-import { register } from "@/features/auth/sign-up/api/register.ts";
-import { login } from "@/features/auth/sign-in/api/sign-in.ts";
-import { getData } from "@/entities/user/api/getData.ts";
-import { LazyWrapper, FooterLayout } from "@/shared/ui";
-import { onlyLoggedOut, checkAuth } from "@/shared/lib/auth";
-const Register = lazy(() => import("@/pages/auth/sign-up/ui/SignUp.tsx"));
-const Login = lazy(() => import("@/pages/auth/sign-in/ui/SingIn.tsx"));
-const Profile = lazy(() => import("@/pages/profile/Profile.tsx"));
+import { register } from "@/features/auth/sign-up/api/register";
+import { login } from "@/features/auth/sign-in/api/sign-in";
+import { getData } from "@/entities/user/api/getData";
+import { LazyWrapper } from "@/shared/ui";
+import { onlyLoggedOut } from "@/shared/lib/auth";
 
-const lazyFunc = (Component: ComponentType) => (
+const Register = lazy(() => import("@/pages/auth/sign-up/ui/SignUp"));
+const Login = lazy(() => import("@/pages/auth/sign-in/ui/SingIn"));
+const Profile = lazy(() => import("@/pages/profile/Profile"));
+const Chats = lazy(() => import("@/pages/chats/Chats"));
+const Friends = lazy(() => import("@/pages/friends/Friends"));
+
+const page = (Component: ComponentType) => (
   <LazyWrapper>
     <Component />
   </LazyWrapper>
@@ -21,40 +26,32 @@ const lazyFunc = (Component: ComponentType) => (
 const routes: RouteObject[] = [
   {
     element: <Layout />,
+    errorElement: <LoadError />,
     children: [
       {
         path: "/",
         element: <App />,
         children: [
           {
-            index: true,
             element: <AuthLayout />,
-            loader: checkAuth,
-          },
-          {
-            path: "register",
-            element: lazyFunc(Register),
-            action: register,
             loader: onlyLoggedOut,
-          },
-          {
-            path: "login",
-            element: lazyFunc(Login),
-            action: login,
-            loader: onlyLoggedOut,
-          },
-
-          // ГРУППА С ФУТЕРОМ
-          {
-            element: <FooterLayout />,
             children: [
-              {
-                path: "profile",
-                element: lazyFunc(Profile),
-                loader: getData,
-              },
+              { path: "register", element: page(Register), action: register },
+              { path: "login", element: page(Login), action: login },
             ],
           },
+          {
+            id: "account",
+            element: <MessengerLayout />,
+            loader: getData,
+            children: [
+              { index: true, element: page(Chats) },
+              { path: "chat/:id", element: page(Chats) },
+              { path: "friends", element: page(Friends) },
+              { path: "profile", element: page(Profile) },
+            ],
+          },
+          { path: "*", element: <Navigate replace to="/" /> },
         ],
       },
     ],

@@ -1,45 +1,67 @@
-import { useCallback, useMemo, useState } from "react";
-import { useLoaderData } from "react-router-dom";
-import UserInfo from "@/pages/profile/user-info/UserInfo.tsx";
-import MainCard from "@/pages/profile/main-card/MainCard.tsx";
-import { OverlayContext } from "@/pages/profile/model/user-context.ts";
-import ThemeOverlay from "@/entities/user/ui/theme-overlay/ThemeOverlay.tsx";
-import EditProfileOverlay from "@/features/update-profile-info/ui/EditProfileOverlay.tsx";
-import { UserData } from "@/entities/user/api/types.ts";
-const Profile = () => {
-  const { name, surname, avatarUrl } = useLoaderData() as UserData;
+import { useState } from "react";
+import UserInfo from "./user-info/UserInfo";
+import MainCard from "./main-card/MainCard";
+import { OverlayContext } from "./model/user-context";
+import ThemeOverlay from "@/entities/user/ui/theme-overlay/ThemeOverlay";
+import EditProfileOverlay from "@/features/update-profile-info/ui/EditProfileOverlay";
+import { useAccount } from "@/entities/user/model/useUsername";
+import { PassModal } from "@/features/auth/delete-user";
+import { countries } from "@/features/auth/sign-up/model/constants";
 
+export default function Profile() {
+  const user = useAccount();
   const [activeOverlay, setActiveOverlay] = useState<string | null>(null);
-  const closeOverlay = useCallback(() => {
-    setActiveOverlay(null);
-  }, []);
-
-  const contextValue = useMemo(
-    () => ({
-      activeOverlay,
-      setActiveOverlay,
-    }),
-    [activeOverlay],
-  );
+  const close = () => setActiveOverlay(null);
+  const country = countries.find((c) => c.key === user.country)?.label;
 
   return (
-    <section className={"px-2 relative"}>
-      <OverlayContext.Provider value={contextValue}>
-        <UserInfo
-          name={name ?? ""}
-          srcAvatar={avatarUrl ?? ""}
-          surname={surname ?? ""}
-        />
-
-        <MainCard />
-        <ThemeOverlay onClose={closeOverlay} />
+    <OverlayContext.Provider value={{ activeOverlay, setActiveOverlay }}>
+      <section className="workspace">
+        <div className="page">
+          <h1 className="page-title">Профиль</h1>
+          <div className="grid items-start gap-5 lg:grid-cols-[.9fr_1.2fr]">
+            <UserInfo
+              name={user.name}
+              srcAvatar={user.avatarUrl || ""}
+              surname={user.surname}
+            />
+            <div className="space-y-5">
+              <article className="panel">
+                <h2 className="mb-1 text-lg font-semibold">Личные данные</h2>
+                <p className="mb-5 text-sm text-muted">Видны только вам</p>
+                <dl className="space-y-3 text-sm">
+                  {[
+                    ["Почта", user.email],
+                    [
+                      "Дата рождения",
+                      user.dateOfBirth?.split("-").reverse().join("."),
+                    ],
+                    ["Страна", country],
+                  ].map(([label, value]) => (
+                    <div
+                      key={label}
+                      className="flex flex-wrap justify-between gap-2"
+                    >
+                      <dt className="text-muted">{label}</dt>
+                      <dd className="font-medium wrap-anywhere">
+                        {value || "—"}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </article>
+              <MainCard />
+            </div>
+          </div>
+        </div>
+        <ThemeOverlay open={activeOverlay === "theme"} onClose={close} />
         <EditProfileOverlay
-          srcAvatar={avatarUrl ?? ""}
-          onClose={closeOverlay}
+          open={activeOverlay === "profile"}
+          srcAvatar={user.avatarUrl || ""}
+          onClose={close}
         />
-      </OverlayContext.Provider>
-    </section>
+        <PassModal isOpen={activeOverlay === "delete"} onOpenChange={close} />
+      </section>
+    </OverlayContext.Provider>
   );
-};
-
-export default Profile;
+}

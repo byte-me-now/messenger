@@ -1,59 +1,51 @@
-import { Card, CardBody, CardHeader } from "@heroui/card";
+import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
-import { Button } from "@heroui/button";
-import { Form } from "@heroui/form";
-import { useFetcher } from "react-router-dom";
+import { Link, useFetcher } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import { LoginForm } from "../model/types";
 import FormHeader from "./FormHeader";
-import EmailField from "./DataFields/EmailField.tsx";
+import EmailField from "./DataFields/EmailField";
 import PassField from "./DataFields/PassField";
-import { LoginForm } from "@/features/auth/sign-in/model/types.ts";
-import { ThemeSwitch } from "@/app/hero-ui/theme-switch.tsx";
+import ResetPassword from "./ResetPassword";
+import { filterAuthErrors } from "@/shared/lib/auth/filterAuthErrors";
 
-const LoginFormComponent = () => {
-  // const methods = useForm({
-  //   mode: "onChange",
-  // });
-
-  const fetcher = useFetcher();
-
-  const methods = useForm<LoginForm>({
-    mode: "onChange",
-  });
-
-  const onSubmit = (data: LoginForm) => {
-    const { email, password } = data;
-
-    fetcher.submit({ email, password }, { method: "POST", action: "/login" });
-  };
+export default function LoginFormComponent() {
+  const fetcher = useFetcher<string>();
+  const methods = useForm<LoginForm>();
+  const [reset, setReset] = useState(false);
+  const busy = fetcher.state !== "idle";
 
   return (
-    <Form
-      className={"max-w-[600px] w-full"}
-      onSubmit={methods.handleSubmit(onSubmit)}
-    >
-      <Card isBlurred className={"w-full"}>
-        <CardHeader className="flex justify-center">
+    <FormProvider {...methods}>
+      {reset ? (
+        <ResetPassword close={() => setReset(false)} />
+      ) : (
+        <form
+          className="auth-form"
+          onSubmit={methods.handleSubmit(({ email, password }) =>
+            fetcher.submit(
+              { email, password },
+              { method: "POST", action: "/login" },
+            ),
+          )}
+        >
           <FormHeader />
-          <ThemeSwitch className="absolute right-2 top-2" />
-        </CardHeader>
-
-        <CardBody className={"flex flex-col gap-3 mx-auto"}>
-          <FormProvider {...methods}>
-            <EmailField />
-
-            <PassField />
-          </FormProvider>
-          <Button
-            className={"font-bold text-lg mt-4"}
-            color={"primary"}
-            type="submit"
-          >
-            Продолжить
-          </Button>
-        </CardBody>
-      </Card>
-    </Form>
+          <EmailField />
+          <PassField reset={() => setReset(true)} />
+          {!busy && fetcher.data && (
+            <p className="error-text" role="alert">
+              {filterAuthErrors(fetcher.data)}
+            </p>
+          )}
+          <button className="primary" disabled={busy} type="submit">
+            {busy ? "Входим…" : "Войти"}
+            <ArrowRight size={19} />
+          </button>
+          <p className="mt-2 text-center text-sm text-muted">
+            Нет аккаунта? <Link to="/register">Зарегистрироваться</Link>
+          </p>
+        </form>
+      )}
+    </FormProvider>
   );
-};
-
-export default LoginFormComponent;
+}

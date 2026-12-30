@@ -1,33 +1,54 @@
-import { Link } from "@heroui/link";
-import { useLocation } from "react-router-dom";
-import { navConfig } from "@/widgets/bottom-navigation/model/items.ts";
+import type { ReactNode } from "react";
+import { NavLink, useLocation } from "react-router-dom";
+import { navConfig } from "../model/items";
+import Brand from "@/shared/ui/brand/Brand";
+import Portrait from "@/entities/user/ui/Portrait";
+import { useAccount } from "@/entities/user/model/useUsername";
 
-const BottomNavigation = () => {
+export default function BottomNavigation({
+  count,
+  theme,
+}: {
+  count: number;
+  theme: ReactNode;
+}) {
   const { pathname } = useLocation();
+  const user = useAccount();
 
   return (
-    <footer className={"absolute bottom-0 w-full px-8 py-2 bg-gray-700"}>
-      <div className={"flex items-center justify-between mt-2"}>
-        {navConfig.map((item) => {
-          const Icon = item.Icon;
-          const isActive = pathname === item.href;
-
-          return (
-            <Link
-              key={item.href}
-              className={`flex flex-col justify-center ${
-                isActive ? "text-primary" : "text-[#FFFFFF] opacity-70"
-              }`}
-              href={item.href}
-            >
-              <Icon color={"currentColor"} size={32} strokeWidth={1.5} />
-              <span className={"text-lg font-semibold"}>{item.label}</span>
-            </Link>
-          );
-        })}
+    <nav
+      aria-label="Основная навигация"
+      className={`shrink-0 items-center justify-around bg-[#191b34] px-2 py-2 text-white md:flex md:w-24 md:flex-col md:justify-start md:gap-3 md:py-6 ${pathname.startsWith("/chat/") ? "hidden" : "flex"}`}
+    >
+      <div className="mb-7 hidden md:block">
+        <Brand compact />
       </div>
-    </footer>
-  );
-};
+      {navConfig.map(({ label, href, Icon }) => {
+        const active =
+          pathname === href || (href === "/" && pathname.startsWith("/chat/"));
 
-export default BottomNavigation;
+        return (
+          <NavLink
+            key={href}
+            className={`relative flex w-[76px] flex-col items-center gap-1 rounded-2xl py-2 text-xs font-medium transition md:py-3 ${active ? "bg-[#655cf5] text-white" : "text-[#b4bad5] hover:bg-white/10"}`}
+            to={href}
+          >
+            <Icon size={23} />
+            {label}
+            {href === "/friends" && count > 0 && (
+              <span className="absolute right-2 top-0 rounded-full bg-rose-500 px-1.5 text-white">
+                {count}
+              </span>
+            )}
+          </NavLink>
+        );
+      })}
+      <div className="mt-auto hidden flex-col items-center gap-6 md:flex">
+        {theme}
+        <NavLink aria-label="Мой аккаунт" to="/profile">
+          <Portrait person={user} />
+        </NavLink>
+      </div>
+    </nav>
+  );
+}

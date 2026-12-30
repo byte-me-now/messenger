@@ -1,33 +1,30 @@
+import { Modal, ModalContent, ModalBody, ModalHeader } from "@heroui/react";
 import { useRevalidator } from "react-router-dom";
-import { useThemeContext } from "@/pages/profile/model/user-context.ts";
-import { OVERLAYS } from "@/pages/profile/model/consts.ts";
-import UploadAvatar from "@/features/update-profile-info/ui/UploadAvatar.tsx";
-import { FormUpdateInfo } from "@/features/update-profile-info/ui/FormUpdateInfo.tsx";
-import { ProfileOverlayProps } from "@/features/update-profile-info/model/types.ts";
+import { ProfileOverlayProps } from "../model/types";
+import UploadAvatar from "./UploadAvatar";
+import { FormUpdateInfo } from "./FormUpdateInfo";
 
-const EditProfileOverlay = ({ onClose, srcAvatar }: ProfileOverlayProps) => {
-  const { activeOverlay } = useThemeContext();
+export default function EditProfileOverlay({
+  onClose,
+  srcAvatar,
+  open,
+}: ProfileOverlayProps) {
   const { revalidate } = useRevalidator();
 
-  const isOpen = activeOverlay === OVERLAYS.PROFILE;
-
   return (
-    <div
-      className={`
-        fixed top-0 right-0 w-full h-full bg-gray-600 z-50
-        transition-transform duration-300 mt-5 pt-8 px-2
-        ${isOpen ? "translate-x-0" : "translate-x-full"}
-      `}
+    <Modal
+      isOpen={open}
+      placement="center"
+      scrollBehavior="inside"
+      onClose={onClose}
     >
-      <UploadAvatar
-        revalidate={revalidate}
-        srcAvatar={srcAvatar}
-        onClose={onClose}
-      />
-
-      <FormUpdateInfo onClose={onClose} />
-    </div>
+      <ModalContent>
+        <ModalHeader>Изменить профиль</ModalHeader>
+        <ModalBody className="pb-6">
+          <UploadAvatar revalidate={revalidate} srcAvatar={srcAvatar} />
+          <FormUpdateInfo onClose={onClose} />
+        </ModalBody>
+      </ModalContent>
+    </Modal>
   );
-};
-
-export default EditProfileOverlay;
+}

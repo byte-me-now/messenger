@@ -1,50 +1,46 @@
-# Vite & HeroUI Template
+# Волна
 
-This is a template for creating applications using Vite and HeroUI (v2).
+Личные чаты и друзья на React 18, TypeScript, Vite, Tailwind CSS 4 и HeroUI. Навигация через React Router, формы через React Hook Form. Вход и данные используют Firebase Auth и Cloud Firestore.
 
-[Try it on CodeSandbox](https://githubbox.com/heroui-inc/vite-template)
+## Запуск
 
-## Technologies Used
-
-- [Vite](https://vitejs.dev/guide/)
-- [HeroUI](https://heroui.com)
-- [Tailwind CSS](https://tailwindcss.com)
-- [Tailwind Variants](https://tailwind-variants.org)
-- [TypeScript](https://www.typescriptlang.org)
-- [Framer Motion](https://www.framer.com/motion)
-
-## How to Use
-
-To clone the project, run the following command:
-
-```bash
-git clone https://github.com/heroui-inc/vite-template.git
-```
-
-### Install dependencies
-
-You can use one of them `npm`, `yarn`, `pnpm`, `bun`, Example using `npm`:
-
-```bash
+```sh
 npm install
-```
-
-### Run the development server
-
-```bash
 npm run dev
 ```
 
-### Setup pnpm (optional)
+Vite читает локальный `.env`. Для проекта `messenger-83226` нужны `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_AUTH_DOMAIN_DATABASE_URL`, `VITE_FIREBASE_PUSH` и `VITE_APP_ID`. В репозиторий этот файл не попадает.
 
-If you are using `pnpm`, you need to add the following code to your `.npmrc` file:
+Проверка кода и сборка выполняются командами `npx eslint src` и `npm run build`.
 
-```bash
-public-hoist-pattern[]=*@heroui/*
+## Проверка без записи в рабочую базу
+
+Запустите эмуляторы Firebase CLI с совместимой Java в первом терминале.
+
+```sh
+npx firebase-tools emulators:start --only auth,firestore --project demo-messenger
 ```
 
-After modifying the `.npmrc` file, you need to run `pnpm install` again to ensure that the dependencies are installed correctly.
+Во втором терминале запустите проверки доступа и интерфейс с эмуляторами.
 
-## License
+```sh
+node tests/firestore.mjs
+VITE_EMULATORS=true npm run dev -- --port 5182
+```
 
-Licensed under the [MIT license](https://github.com/heroui-inc/vite-template/blob/main/LICENSE).
+Тест создаёт три временные учётные записи в эмуляторе. Для ручной проверки откройте два отдельных профиля браузера. Зарегистрируйтесь в каждом, отправьте заявку через «Друзья» → «Поиск людей», примите её на вкладке «Заявки» и откройте чат. После удаления друга диалог скрыт до повторного принятия заявки.
+
+Режим эмуляции переключает только Firebase Auth и Firestore. Существующая загрузка фото использует отдельный проект Supabase.
+
+## Данные
+
+- `users/{uid}` содержит закрытую анкету. Только владелец имеет доступ к ней и к подколлекции `notes` с избранными сообщениями.
+- `profiles/{uid}` содержит имя, фамилию, описание и ссылку на фото. Карточка видна вошедшим пользователям. Для старых аккаунтов она создаётся при первом открытии обновлённого приложения.
+- `friendships/{pair}` содержит отсортированные UID участников, инициатора и состояние заявки. Идентификатор пары составляется из UID через `:`. Подтвердить заявку может только получатель.
+- `friendships/{pair}/messages` хранит сообщения. История загружается по 50 записей. Читать и писать могут только принявшие заявку участники с действующими карточками. Удаление связи не стирает историю.
+- Правила находятся в `firestore.rules`. Изменения в них проверяйте на эмуляторе до публикации.
+- Вкладка «Поиск людей» читает все публичные карточки и фильтрует их локально. На других экранах загружаются только карточки друзей и участников заявок. Для крупного каталога понадобится серверный поиск.
+
+## Структура
+
+В `src/app` находятся провайдеры и маршруты, в `pages` — экраны, в `widgets` — списки и переписка, в `features` — действия пользователя, в `entities` — модели и доступ к данным, в `shared` — конфигурация, общие компоненты и стили.

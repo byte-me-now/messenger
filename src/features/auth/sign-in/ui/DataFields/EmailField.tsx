@@ -1,34 +1,26 @@
-import type { LoginForm } from "@/features/auth/sign-in/model/types.ts";
-import { Input } from "@heroui/input";
+import type { LoginForm } from "../../model/types";
+import { Mail } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 
-const EmailField = () => {
-  const {
-    register,
-    formState: { errors },
-  } = useFormContext<LoginForm>();
+export default function EmailField() {
+  const { register } = useFormContext<LoginForm>();
 
   return (
-    <Input
-      isRequired
-      errorMessage={errors.email?.message}
-      isInvalid={!!errors.email}
-      label={"Почта"}
-      placeholder={"email@vk.com"}
-      size={"lg"}
-      type={"email"}
-      {...register("email", {
-        required: {
-          value: true,
-          message: "Заполните это поле.",
-        },
-        pattern: {
-          value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-          message: "Некорректный формат почты",
-        },
-      })}
-    />
+    <div>
+      <label className="mb-2 block text-sm font-semibold" htmlFor="email">
+        Почта
+      </label>
+      <div className="auth-field">
+        <Mail size={20} strokeWidth={1.7} />
+        <input
+          required
+          autoComplete="email"
+          id="email"
+          placeholder="name@example.com"
+          type="email"
+          {...register("email")}
+        />
+      </div>
+    </div>
   );
-};
-
-export default EmailField;
+}

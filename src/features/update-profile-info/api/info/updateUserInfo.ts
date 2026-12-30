@@ -1,37 +1,16 @@
-import { doc, setDoc } from "firebase/firestore";
-import { db } from "@/shared/config/firebase/config.ts";
+import type { Profile } from "@/entities/user/api/types";
+import { doc, writeBatch } from "firebase/firestore";
+import { db } from "@/shared/config/firebase/config";
 
-interface UpdateInfoProps {
-  name: string;
-  surname: string;
-  bio: string;
-  userId: string;
+type Changes = { userId: string } & (
+  | Omit<Profile, "avatarUrl">
+  | Pick<Profile, "avatarUrl">
+);
+
+export default async function updateUserInfo({ userId, ...fields }: Changes) {
+  const batch = writeBatch(db);
+
+  batch.update(doc(db, "users", userId), fields);
+  batch.update(doc(db, "profiles", userId), fields);
+  await batch.commit();
 }
-
-const updateUserInfo = async ({
-  name,
-  surname,
-  bio,
-  userId,
-}: UpdateInfoProps) => {
-  try {
-    console.log("Updating user:", userId, { name, surname, bio });
-    await setDoc(
-      doc(db, "users", userId),
-      {
-        name: name,
-        surname: surname,
-        bio: bio,
-      },
-      { merge: true },
-    );
-
-    return true;
-  } catch (e) {
-    console.error(e);
-
-    return null;
-  }
-};
-
-export default updateUserInfo;

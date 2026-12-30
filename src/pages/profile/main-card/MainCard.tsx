@@ -1,36 +1,14 @@
-import { Card } from "@heroui/card";
-import CardField from "@/pages/profile/main-card/card-field/CardField.tsx";
-import { mainFields, fields } from "@/pages/profile/main-card/model/fields.ts";
+import { mainFields } from "./model/fields";
+import CardField from "./card-field/CardField";
+import LogoutButton from "@/features/auth/log-out/ui/LogoutButton";
 
-const MainCard = () => {
+export default function MainCard() {
   return (
-    <>
-      <Card isBlurred className={"p-2 flex flex-col gap-2 mt-10"}>
-        {mainFields.map((item, index) => {
-          return (
-            <CardField
-              key={index}
-              Icon={item.Icon}
-              isLast={item.isLast}
-              name={item.name}
-              text={item.text}
-            />
-          );
-        })}
-      </Card>
-
-      <Card isBlurred className={"p-2 flex flex-col gap-2 mt-5"}>
-        {fields.map((item, index) => (
-          <CardField
-            key={index}
-            Icon={item.Icon}
-            isLast={item.isLast}
-            text={item.text}
-          />
-        ))}
-      </Card>
-    </>
+    <div className="panel p-3 sm:p-4">
+      {mainFields.map((item) => (
+        <CardField key={item.name} {...item} />
+      ))}
+      <LogoutButton className="flex w-full items-center gap-3 rounded-xl px-3 py-4 text-sm font-medium hover:bg-soft" />
+    </div>
   );
-};
-
-export default MainCard;
+}

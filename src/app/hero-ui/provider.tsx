@@ -15,7 +15,7 @@ export function Provider({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
 
   return (
-    <HeroUIProvider navigate={navigate} useHref={useHref}>
+    <HeroUIProvider locale="ru-RU" navigate={navigate} useHref={useHref}>
       {children}
     </HeroUIProvider>
   );

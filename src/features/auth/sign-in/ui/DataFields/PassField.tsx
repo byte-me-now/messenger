@@ -1,30 +1,41 @@
-import type { LoginForm } from "@/features/auth/sign-in/model/types.ts";
+import type { LoginForm } from "../../model/types";
+import { useState } from "react";
 import { useFormContext } from "react-hook-form";
-import { Input } from "@heroui/input";
+import { LockKeyhole, Eye, EyeOff } from "lucide-react";
 
-const PassField = () => {
-  const {
-    register,
-    formState: { errors },
-  } = useFormContext<LoginForm>();
+export default function PassField({ reset }: { reset: () => void }) {
+  const { register } = useFormContext<LoginForm>();
+  const [visible, setVisible] = useState(false);
+  const Icon = visible ? EyeOff : Eye;
 
   return (
-    <Input
-      isRequired
-      errorMessage={errors.password?.message}
-      isInvalid={!!errors.password}
-      label={"Пароль"}
-      size={"lg"}
-      type={"password"}
-      {...register("password", {
-        required: true,
-        pattern: {
-          value: /^(?=.*[A-Za-zА-Яа-яЁё])(?=.*\d)[A-Za-zА-Яа-яЁё\d]{8,}$/,
-          message: "Минимум 8 символов: буква и цифра",
-        },
-      })}
-    />
+    <div>
+      <div className="mb-2 flex items-center justify-between">
+        <label className="text-sm font-semibold" htmlFor="password">
+          Пароль
+        </label>
+        <button className="text-link" type="button" onClick={reset}>
+          Забыли пароль?
+        </button>
+      </div>
+      <div className="auth-field">
+        <LockKeyhole size={20} strokeWidth={1.7} />
+        <input
+          required
+          autoComplete="current-password"
+          id="password"
+          placeholder="Введите пароль"
+          type={visible ? "text" : "password"}
+          {...register("password")}
+        />
+        <button
+          aria-label={visible ? "Скрыть пароль" : "Показать пароль"}
+          type="button"
+          onClick={() => setVisible(!visible)}
+        >
+          <Icon size={20} strokeWidth={1.7} />
+        </button>
+      </div>
+    </div>
   );
-};
-
-export default PassField;
+}

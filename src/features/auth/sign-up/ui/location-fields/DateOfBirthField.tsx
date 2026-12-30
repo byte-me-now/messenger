@@ -1,29 +1,20 @@
-import { Controller, useFormContext } from "react-hook-form";
-import { DatePicker } from "@heroui/date-picker";
+import { useFormContext } from "react-hook-form";
 import { today, getLocalTimeZone } from "@internationalized/date";
-import { RegisterForm } from "@/features/auth/sign-up/model/types";
+import { RegisterForm } from "../../model/types";
 
-const DateOfBirthField = () => {
-  const { control } = useFormContext<RegisterForm>();
+export default function DateOfBirthField() {
+  const { register } = useFormContext<RegisterForm>();
 
   return (
-    <Controller
-      control={control}
-      name="dateOfBirth"
-      render={({ field: { onChange, value, ref } }) => (
-        <DatePicker
-          ref={ref}
-          isRequired
-          showMonthAndYearPickers
-          label="Дата рождения"
-          maxValue={today(getLocalTimeZone())}
-          value={value as any}
-          onChange={onChange}
-        />
-      )}
-      rules={{ required: true }}
-    />
+    <label className="flex w-full flex-col gap-1 rounded-xl bg-default-100 px-3 py-2 text-xs">
+      Дата рождения *
+      <input
+        required
+        className="min-h-6 w-full bg-transparent text-sm"
+        max={today(getLocalTimeZone()).toString()}
+        type="date"
+        {...register("dateOfBirth", { required: true })}
+      />
+    </label>
   );
-};
-
-export default DateOfBirthField;
+}

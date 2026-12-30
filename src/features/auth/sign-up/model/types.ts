@@ -1,9 +1,8 @@
-import { CalendarDate } from "@internationalized/date";
-import { FieldError, Path } from "react-hook-form";
+import { FieldError } from "react-hook-form";
 export interface RegisterForm {
   name: string;
   surname?: string;
-  dateOfBirth: CalendarDate;
+  dateOfBirth: string;
   country?: string;
   email: string;
   password: string;
@@ -12,6 +11,6 @@ export interface RegisterForm {
 
 export interface PassFieldProps {
   error: FieldError | undefined;
-  name: Path<RegisterForm>;
+  name: "password" | "repeatPassword";
   label: string;
 }

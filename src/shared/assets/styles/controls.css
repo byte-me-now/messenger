@@ -1,0 +1,50 @@
+@layer components {
+  .primary,
+  .subtle,
+  .icon-button {
+    @apply inline-flex shrink-0 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition;
+  }
+  .primary {
+    @apply bg-brand px-5 py-3 text-white hover:bg-[#5144db];
+  }
+  .subtle {
+    @apply bg-soft px-4 py-3 text-ink hover:bg-tint;
+  }
+  .icon-button {
+    @apply size-10 hover:bg-current/10;
+  }
+  .workspace {
+    @apply min-h-full bg-canvas px-3 py-7 sm:p-10 lg:p-14;
+  }
+  .page {
+    @apply mx-auto max-w-4xl;
+  }
+  .panel {
+    @apply rounded-3xl border border-line bg-surface p-5 sm:p-8;
+  }
+  .page-title {
+    @apply mb-6 text-3xl font-bold tracking-tight;
+  }
+  .error-text {
+    @apply text-sm font-medium text-rose-600 dark:text-rose-400;
+  }
+  .auth-form {
+    @apply flex w-full flex-col gap-5;
+  }
+  .auth-form h1 {
+    @apply text-[32px] leading-tight font-bold tracking-[-0.035em] sm:text-[36px];
+  }
+  .auth-form a,
+  .text-link {
+    @apply text-sm font-semibold text-accent hover:underline;
+  }
+  .auth-form .primary {
+    @apply mt-1 h-[52px] w-full text-base shadow-lg shadow-brand/15;
+  }
+  .auth-field {
+    @apply flex h-[54px] items-center gap-3 rounded-xl border border-[#daddE9] bg-surface px-4 text-muted transition focus-within:border-brand focus-within:ring-3 focus-within:ring-brand/10 dark:border-line;
+  }
+  .auth-field input {
+    @apply h-full min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-[#959aad];
+  }
+}

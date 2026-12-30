@@ -6,7 +6,7 @@ const onlyLoggedOut = async () => {
 
   if (!user) return null;
 
-  return redirect("/profile");
+  return redirect("/");
 };
 
 export default onlyLoggedOut;

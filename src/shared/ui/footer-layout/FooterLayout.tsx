@@ -1,13 +1,16 @@
-import { Outlet } from "react-router-dom";
-import BottomNavigation from "@/widgets/bottom-navigation/ui/BottomNavigation.tsx";
+import type { ReactNode } from "react";
 
-const FooterLayout = () => {
+export default function FooterLayout({
+  navigation,
+  children,
+}: {
+  navigation: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <>
-      <Outlet />
-      <BottomNavigation />
-    </>
+    <div className="flex h-dvh flex-col-reverse overflow-hidden md:flex-row">
+      {navigation}
+      <main className="min-h-0 min-w-0 flex-1 overflow-auto">{children}</main>
+    </div>
   );
-};
-
-export default FooterLayout;
+}

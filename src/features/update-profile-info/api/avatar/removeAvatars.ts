@@ -1,11 +1,17 @@
-import { supabase } from "@/shared/config/supabase/config.ts";
+import { supabase } from "@/shared/config/supabase/config";
 
-export const removeAvatars = async (userId: string) => {
-  const { data: files } = await supabase.storage.from("avatar").list(userId);
+export async function removeAvatars(uid: string, previous?: string) {
+  const bucket = supabase.storage.from("avatar");
 
-  if (files && files.length > 0) {
-    const filesToRemove = files.map((f) => `${userId}/${f.name}`);
+  if (previous) {
+    const file = previous.split("/").pop();
 
-    await supabase.storage.from("avatar").remove(filesToRemove);
+    if (file && /^[a-zA-Z0-9_-]+\.webp$/.test(file))
+      await bucket.remove([uid + "/" + file]);
+
+    return;
   }
-};
+  const { data } = await bucket.list(uid);
+
+  if (data?.length) await bucket.remove(data.map((f) => uid + "/" + f.name));
+}

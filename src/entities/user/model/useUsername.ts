@@ -1,12 +1,10 @@
-import type { UserData } from "@/entities/user/api/types.ts";
+import type { Account } from "../api/types";
+import { useRouteLoaderData } from "react-router-dom";
 
-export const useUsername = () => {
-  const rawData = localStorage.getItem("data");
-  const data: UserData | null = rawData ? JSON.parse(rawData) : null;
+export const useAccount = () => useRouteLoaderData("account") as Account;
 
-  if (data) {
-    return { name: data.name, surname: data.surname };
-  }
-
-  return null;
-};
+export const fullName = ({
+  name,
+  surname,
+}: Pick<Account, "name" | "surname">) =>
+  [name, surname].filter(Boolean).join(" ");

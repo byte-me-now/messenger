@@ -1,17 +1,12 @@
-import { Link } from "@heroui/link";
+import { Link } from "react-router-dom";
 
-const FormHeader = () => {
+export default function FormHeader() {
   return (
-    <div className={"flex flex-col text-center"}>
-      <h1 className={"text-5xl font-display"}>Регистрация</h1>
-
-      <div className={"mt-2"}>
-        <p className={"font-medium"}>
-          Уже есть аккаунт? <Link href={"/login"}>Войти в аккаунт</Link>
-        </p>
-      </div>
-    </div>
+    <header>
+      <h1>Регистрация</h1>
+      <p className="mt-2 text-sm text-muted">
+        Уже есть аккаунт? <Link to="/login">Войти</Link>
+      </p>
+    </header>
   );
-};
-
-export default FormHeader;
+}

@@ -1,40 +1,38 @@
-import type { RegisterForm } from "@/features/auth/sign-up/model/types.ts";
+import type { UserData } from "@/entities/user/api/types";
 import { ActionFunctionArgs, redirect } from "react-router-dom";
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import { createUserWithEmailAndPassword, signOut } from "firebase/auth";
 import { FirebaseError } from "firebase/app";
-import { setDoc, doc } from "firebase/firestore";
-import { auth, db } from "@/shared/config/firebase/config";
+import { auth } from "@/shared/config/firebase/config";
+import { saveProfile } from "@/entities/user/api/profile";
 
-export const register = async ({
-  request,
-}: ActionFunctionArgs<RegisterForm>) => {
+export const register = async ({ request }: ActionFunctionArgs) => {
   const fd = await request.formData();
+  const value = (field: string) => String(fd.get(field) || "").trim();
 
   try {
-    const userCredential = await createUserWithEmailAndPassword(
+    const { user } = await createUserWithEmailAndPassword(
       auth,
-      String(fd.get("email")),
+      value("email"),
       String(fd.get("password")),
     );
-    const user = userCredential.user;
 
-    await setDoc(doc(db, "users", user.uid), {
-      name: fd.get("name"),
-      surname: fd.get("surname") || "",
-      country: fd.get("country") || "",
-      dateOfBirth: fd.get("dateOfBirth"),
-      email: fd.get("email"),
+    await saveProfile(user.uid, {
+      name: value("name"),
+      surname: value("surname"),
+      country: value("country") as UserData["country"],
+      dateOfBirth: value("dateOfBirth"),
+      email: user.email || value("email"),
       created_at: new Date().toISOString(),
     });
 
-    // if (user) {
-    //   await sendEmailVerification(user);
-    // }
-
     return redirect("/");
   } catch (error) {
-    if (error instanceof FirebaseError) {
-      return error.code;
+    if (auth.currentUser) {
+      await signOut(auth);
+
+      return "profile-incomplete";
     }
+
+    return error instanceof FirebaseError ? error.code : "unknown";
   }
 };

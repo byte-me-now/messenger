@@ -1,16 +1,10 @@
-import { deleteDoc, doc } from "firebase/firestore";
-import { db } from "@/shared/config/firebase/config.ts";
+import { doc, writeBatch } from "firebase/firestore";
+import { db } from "@/shared/config/firebase/config";
 
-const deleteFirestoreInfo = async (uid: string) => {
-  try {
-    await deleteDoc(doc(db, "users", uid));
+export default async function deleteFirestoreInfo(uid: string) {
+  const batch = writeBatch(db);
 
-    return { status: true };
-  } catch (err: any) {
-    console.error("Delete Firestore Data Error", err);
-
-    return { status: false, error: err.code || err.message };
-  }
-};
-
-export default deleteFirestoreInfo;
+  batch.delete(doc(db, "profiles", uid));
+  batch.delete(doc(db, "users", uid));
+  await batch.commit();
+}

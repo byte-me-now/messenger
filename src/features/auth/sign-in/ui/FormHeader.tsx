@@ -1,17 +1,10 @@
-import { Link } from "@heroui/link";
-
-const FormHeader = () => {
+export default function FormHeader() {
   return (
-    <div className={"flex flex-col text-center"}>
-      <h1 className={"text-5xl font-display"}>Вход</h1>
-
-      <div className={"mt-2"}>
-        <p className={"font-medium"}>
-          Нет аккаунта? <Link href={"/register"}>Зарегистрироваться</Link>
-        </p>
-      </div>
-    </div>
+    <header className="mb-3">
+      <h1>С возвращением!</h1>
+      <p className="mt-2 text-[15px] leading-6 text-muted">
+        Войдите в свой аккаунт Волны
+      </p>
+    </header>
   );
-};
-
-export default FormHeader;
+}

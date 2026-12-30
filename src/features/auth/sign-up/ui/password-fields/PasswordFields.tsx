@@ -2,7 +2,7 @@ import type { RegisterForm } from "@/features/auth/sign-up/model/types.ts";
 import { useFormContext } from "react-hook-form";
 import PassField from "@/features/auth/sign-up/ui/password-fields/PassField.tsx";
 
-const PersonalFields = () => {
+const PasswordFields = () => {
   const {
     formState: { errors },
   } = useFormContext<RegisterForm>();
@@ -19,4 +19,4 @@ const PersonalFields = () => {
   );
 };
 
-export default PersonalFields;
+export default PasswordFields;

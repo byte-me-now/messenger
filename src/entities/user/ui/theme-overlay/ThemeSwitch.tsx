@@ -1,27 +1,15 @@
-import { useTheme } from "@heroui/use-theme";
-import { useEffect, useState } from "react";
+import { useTheme } from "next-themes";
 import { Switch } from "@heroui/switch";
 
-const ThemeSwitch = () => {
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) return;
-
-  const isDark = theme === "dark";
+export default function ThemeSwitch() {
+  const { resolvedTheme, setTheme } = useTheme();
 
   return (
     <Switch
-      isSelected={isDark}
-      onValueChange={(value) => {
-        setTheme(value ? "dark" : "light");
-      }}
-    />
+      isSelected={resolvedTheme === "dark"}
+      onValueChange={(dark) => setTheme(dark ? "dark" : "light")}
+    >
+      Тёмная тема
+    </Switch>
   );
-};
-
-export default ThemeSwitch;
+}

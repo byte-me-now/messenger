@@ -14,7 +14,7 @@ const EmailField = () => {
       errorMessage={errors.email?.message}
       isInvalid={!!errors.email}
       label={"Почта"}
-      placeholder={"email@vk.com"}
+      placeholder={"name@example.com"}
       size={"sm"}
       type={"email"}
       {...register("email", {

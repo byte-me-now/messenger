@@ -13,10 +13,8 @@ export const login = async ({ request }: ActionFunctionArgs) => {
       String(fd.get("password")),
     );
 
-    return redirect("/profile");
+    return redirect("/");
   } catch (error) {
-    if (error instanceof FirebaseError) {
-      return error.code;
-    }
+    return error instanceof FirebaseError ? error.code : "unknown";
   }
 };

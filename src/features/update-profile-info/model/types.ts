@@ -1,4 +1,5 @@
 export interface ProfileOverlayProps {
+  open: boolean;
   onClose: () => void;
   srcAvatar: string;
 }
@@ -9,6 +10,5 @@ export interface UpdateInfoFormProps {
 
 export interface UploadAvatarProps {
   srcAvatar: string;
-  onClose: () => void;
   revalidate: () => void;
 }

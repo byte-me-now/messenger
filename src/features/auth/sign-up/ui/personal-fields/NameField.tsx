@@ -20,7 +20,7 @@ const NameField = () => {
         },
         pattern: {
           value: /^[a-zA-Zа-яА-ЯёЁ]{2,30}$/,
-          message: "Неккоректный формат",
+          message: "Введите от 2 до 30 букв",
         },
       })}
       errorMessage={errors.name?.message}

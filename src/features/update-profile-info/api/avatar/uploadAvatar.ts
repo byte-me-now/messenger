@@ -1,22 +1,18 @@
-import { supabase } from "@/shared/config/supabase/config.ts";
-import { removeAvatars } from "@/features/update-profile-info/api/avatar/removeAvatars.ts";
-import { avatarCompress } from "@/features/update-profile-info/api/avatar/avatarCompress.ts";
-import { formatAvatarName } from "@/features/update-profile-info/api/avatar/formatAvatarName.ts";
+import { avatarCompress } from "./avatarCompress";
+import { formatAvatarName } from "./formatAvatarName";
+import { supabase } from "@/shared/config/supabase/config";
 
-export const uploadAvatar = async (file: File, userId: string) => {
-  if (!file.type.startsWith("image/")) return;
-
-  await removeAvatars(userId);
-  const compressedAvatar = await avatarCompress(file);
-  const path = formatAvatarName("avatar", userId);
-
-  await supabase.storage.from("avatar").upload(path, compressedAvatar, {
-    upsert: true,
+export async function uploadAvatar(file: File, userId: string) {
+  if (!file.type.startsWith("image/"))
+    throw new Error("Файл не является изображением");
+  const compressed = await avatarCompress(file);
+  const path = formatAvatarName(crypto.randomUUID(), userId);
+  const bucket = supabase.storage.from("avatar");
+  const { error } = await bucket.upload(path, compressed, {
+    contentType: "image/webp",
   });
 
-  const { data: publicUrl } = supabase.storage
-    .from("avatar")
-    .getPublicUrl(path);
+  if (error) throw error;
 
-  return publicUrl.publicUrl;
-};
+  return bucket.getPublicUrl(path).data.publicUrl;
+}

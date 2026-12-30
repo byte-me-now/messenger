@@ -68,6 +68,10 @@ const PassModal = ({ isOpen, onOpenChange }: PassModalProps) => {
         </ModalHeader>
         <Form validationBehavior="native" onSubmit={handleSubmit}>
           <ModalBody className={"w-full"}>
+            <p className="text-sm">
+              Действие необратимо. Профиль будет удалён, история сообщений
+              останется в базе.
+            </p>
             <Input
               errorMessage={inputErrorMessage}
               isInvalid={inputError}
