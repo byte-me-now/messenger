@@ -1,9 +1,7 @@
 import { Camera } from "lucide-react";
-import { useState, ChangeEvent } from "react";
+import { useState } from "react";
 import { uploadAvatar } from "../api/avatar/uploadAvatar";
-import { saveAvatarUrl } from "../api/avatar/saveAvatarUrl";
 import { UploadAvatarProps } from "../model/types";
-import { removeAvatars } from "../api/avatar/removeAvatars";
 import { useAccount } from "@/entities/user/model/useUsername";
 import { ProfileAvatar } from "@/shared/ui";
 
@@ -11,25 +9,22 @@ export default function UploadAvatar({
   srcAvatar,
   revalidate,
 }: UploadAvatarProps) {
-  const { id } = useAccount();
+  const { id, avatarVersion } = useAccount();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState("");
 
-  async function change(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-
-    if (!file) return;
-    e.target.value = "";
+  async function change(file: File | null) {
     setBusy(true);
-    setError(false);
+    setError("");
     try {
-      const url = await uploadAvatar(file, id);
-
-      await saveAvatarUrl(url, id);
+      await uploadAvatar(file, id);
       revalidate();
-      if (srcAvatar) await removeAvatars(id, srcAvatar);
-    } catch {
-      setError(true);
+    } catch (e) {
+      setError(
+        e instanceof TypeError
+          ? e.message
+          : "Не удалось обновить фото. Проверьте файл и подключение.",
+      );
     } finally {
       setBusy(false);
     }
@@ -39,12 +34,17 @@ export default function UploadAvatar({
     <div className="text-center">
       <label className="relative mx-auto block w-fit cursor-pointer">
         <input
-          accept="image/*"
+          accept="image/jpeg,image/png,image/webp"
           aria-label="Загрузить аватар"
           className="peer sr-only"
           disabled={busy}
           type="file"
-          onChange={change}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+
+            event.target.value = "";
+            if (file) change(file);
+          }}
         />
         <ProfileAvatar srcAvatar={srcAvatar} />
         <Camera
@@ -52,12 +52,24 @@ export default function UploadAvatar({
           size={32}
         />
       </label>
-      <p className="mt-2 text-xs text-muted">
-        {busy ? "Загрузка…" : "Фото обновляется сразу"}
+      <p className="mt-2 text-xs text-muted" role="status">
+        {busy
+          ? "Обновляем фото…"
+          : "JPEG, PNG или WebP до 10 МБ. Фото обновляется сразу."}
       </p>
+      {avatarVersion && (
+        <button
+          className="mt-2 text-sm text-rose-500"
+          disabled={busy}
+          type="button"
+          onClick={() => change(null)}
+        >
+          Удалить фото
+        </button>
+      )}
       {error && (
         <p className="error-text" role="alert">
-          Не удалось обновить фото
+          {error}
         </p>
       )}
     </div>

@@ -3,10 +3,17 @@ import { useRevalidator } from "react-router-dom";
 import { useState, FormEvent } from "react";
 import updateUserInfo from "../api/info/updateUserInfo";
 import { UpdateInfoFormProps } from "../model/types";
+import { validBirthday } from "@/entities/user/model/personalData";
+import CountrySelect from "@/entities/user/ui/CountrySelect";
+import BirthdayPicker from "@/entities/user/ui/BirthdayPicker";
 import { useAccount } from "@/entities/user/model/useUsername";
 
 export function FormUpdateInfo({ onClose }: UpdateInfoFormProps) {
   const user = useAccount();
+  const [dateOfBirth, setDateOfBirth] = useState(user.dateOfBirth || "");
+  const [country, setCountry] = useState<typeof user.country>(
+    user.country || "",
+  );
   const { revalidate } = useRevalidator();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -17,10 +24,14 @@ export function FormUpdateInfo({ onClose }: UpdateInfoFormProps) {
     const value = (key: string) => String(fd.get(key) || "").trim();
 
     if (!value("name")) return setError("Введите имя");
+    if (dateOfBirth && !validBirthday(dateOfBirth))
+      return setError("Дата рождения не может быть в будущем");
     setBusy(true);
     try {
       await updateUserInfo({
         userId: user.id,
+        dateOfBirth,
+        country,
         name: value("name"),
         surname: value("surname"),
         bio: value("bio"),
@@ -58,6 +69,11 @@ export function FormUpdateInfo({ onClose }: UpdateInfoFormProps) {
       <p className="text-xs text-muted">
         Фото, имя и описание видны другим пользователям в поиске.
       </p>
+      <fieldset className="space-y-3">
+        <legend className="text-sm font-semibold">Только для вас</legend>
+        <BirthdayPicker value={dateOfBirth} onChange={setDateOfBirth} />
+        <CountrySelect value={country} onChange={setCountry} />
+      </fieldset>
       {error && (
         <p className="error-text" role="alert">
           {error}

@@ -9,14 +9,22 @@ export const getData = async () => {
   const user = await getAuthSession();
 
   if (!user) return redirect("/login");
+  const registered = user.metadata.creationTime;
+  const createdAt = registered ? new Date(registered).toISOString() : undefined;
+
   localStorage.removeItem("data");
   const snapshot = await getDoc(doc(db, "users", user.uid));
   const data = snapshot.data() as UserData | undefined;
 
   if (data) {
-    await syncProfile(user.uid, data);
+    const avatarVersion = await syncProfile(user.uid, data);
 
-    return { ...data, id: user.uid };
+    return {
+      ...data,
+      created_at: createdAt ?? data.created_at,
+      id: user.uid,
+      avatarVersion,
+    };
   }
   // Восстановление, если регистрация прервалась после создания учётной записи.
   const initial: UserData = {
@@ -25,7 +33,7 @@ export const getData = async () => {
     country: "",
     dateOfBirth: "",
     email: user.email || "",
-    created_at: new Date().toISOString(),
+    created_at: createdAt ?? "",
   };
 
   await saveProfile(user.uid, initial);

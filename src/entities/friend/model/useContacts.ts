@@ -43,7 +43,7 @@ export function useContacts(uid: string, directory: boolean) {
   );
 
   const ids = useMemo(() => states && [...states.keys()], [states]);
-  const { people, failed } = usePeople(ids, directory);
+  const { people, failed } = usePeople(directory ? "directory" : ids);
   const contacts = useMemo(
     () =>
       (people ?? [])

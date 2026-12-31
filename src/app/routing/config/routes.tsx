@@ -44,6 +44,18 @@ const routes: RouteObject[] = [
             id: "account",
             element: <MessengerLayout />,
             loader: getData,
+            shouldRevalidate: ({
+              currentUrl,
+              nextUrl,
+              formMethod,
+              defaultShouldRevalidate,
+            }) => {
+              // Вкладка друзей не меняет аккаунт. Явное обновление профиля сохраняем.
+              if (!formMethod && currentUrl.search !== nextUrl.search)
+                return false;
+
+              return defaultShouldRevalidate;
+            },
             children: [
               { index: true, element: page(Chats) },
               { path: "chat/:id", element: page(Chats) },

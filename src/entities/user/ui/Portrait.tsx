@@ -1,10 +1,11 @@
-import type { UserData } from "../api/types";
+import type { Account } from "../api/types";
 import { Avatar } from "@heroui/avatar";
 import { Bookmark } from "lucide-react";
+import { useAvatar } from "../model/useAvatar";
 import { fullName } from "../model/useUsername";
 
 type Props = {
-  person?: Pick<UserData, "name" | "surname" | "avatarUrl">;
+  person?: Pick<Account, "id" | "name" | "surname" | "avatarVersion">;
   large?: boolean;
 };
 const colors = [
@@ -17,6 +18,7 @@ const colors = [
 ];
 
 export default function Portrait({ person, large }: Props) {
+  const src = useAvatar(person);
   const size = large ? "size-24 text-3xl" : "size-12 text-base";
 
   if (!person)
@@ -39,7 +41,7 @@ export default function Portrait({ person, large }: Props) {
       alt={name}
       className={size + " shrink-0 font-semibold text-white"}
       fallback={initials.toUpperCase()}
-      src={person.avatarUrl || undefined}
+      src={src || undefined}
       style={{
         backgroundColor:
           colors[(name.charCodeAt(0) + name.length) % colors.length],

@@ -1,38 +1,14 @@
-import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { UsersRound, UserRoundPlus } from "lucide-react";
+import { tabs, useFriendSearch } from "./model/useFriendSearch";
 import { useMessenger } from "@/widgets/messenger/model/useMessenger";
-import ContactRow from "@/widgets/friend-list/ui/ContactRow";
-import { fullName } from "@/entities/user/model/useUsername";
+import ContactList from "@/widgets/friend-list/ui/ContactList";
 import Search from "@/shared/ui/search/Search";
 import Status from "@/shared/ui/status/Status";
 
-const tabs = [
-  ["friends", "Мои друзья", "Список друзей пока пуст"],
-  ["requests", "Заявки", "Нет активных заявок"],
-  ["search", "Поиск людей", "Пока нет других пользователей"],
-] as const;
-
 export default function Friends() {
   const { contacts, loading, error } = useMessenger();
-  const [params, setParams] = useSearchParams();
-  const [search, setSearch] = useState("");
-  const [tab, , empty] =
-    tabs.find(([key]) => key === params.get("tab")) || tabs[0];
-  const open = (key: string) => {
-    setSearch("");
-    setParams({ tab: key });
-  };
-  const groups = {
-    friends: contacts.filter((c) => c.relation === "friend"),
-    requests: contacts.filter((c) =>
-      ["incoming", "outgoing"].includes(c.relation),
-    ),
-    search: contacts,
-  };
-  const results = groups[tab].filter((c) =>
-    fullName(c).toLowerCase().includes(search.toLowerCase().trim()),
-  );
+  const { search, setSearch, tab, open, groups, results, empty } =
+    useFriendSearch(contacts);
 
   return (
     <section className="workspace">
@@ -67,11 +43,7 @@ export default function Friends() {
           {loading || error ? (
             <Status error={error} />
           ) : results.length ? (
-            <ul>
-              {results.map((p) => (
-                <ContactRow key={p.id} person={p} />
-              ))}
-            </ul>
+            <ContactList key={tab} results={results} />
           ) : (
             <div className="flex flex-col items-center gap-5 py-16 text-center">
               <UsersRound className="text-accent" size={44} strokeWidth={1.5} />

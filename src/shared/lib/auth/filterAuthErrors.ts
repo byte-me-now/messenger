@@ -6,6 +6,7 @@ const errors: Record<string, string> = {
   "auth/weak-password": "Выберите более сложный пароль.",
   "auth/too-many-requests": "Слишком много попыток. Попробуйте позже.",
   "auth/network-request-failed": "Нет связи с сервером. Проверьте интернет.",
+  "invalid-profile": "Проверьте дату рождения и страну.",
   "profile-incomplete":
     "Аккаунт создан, но анкета не сохранилась. Войдите и заполните профиль.",
 };

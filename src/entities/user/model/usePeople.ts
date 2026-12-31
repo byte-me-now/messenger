@@ -9,25 +9,34 @@ import {
 } from "firebase/firestore";
 import { db } from "@/shared/config/firebase/config";
 
-// Полный каталог нужен только на вкладке поиска. В чатах читаем карточки участников.
-export function usePeople(ids: string[] | undefined, directory: boolean) {
-  const [people, setPeople] = useState<Person[]>();
+type Scope = string[] | "directory";
+
+function profileQueries(scope: Scope) {
+  const profiles = collection(db, "profiles");
+
+  if (scope === "directory") return [query(profiles)];
+  const groups = [];
+
+  for (let i = 0; i < scope.length; i += 30) {
+    groups.push(
+      query(profiles, where(documentId(), "in", scope.slice(i, i + 30))),
+    );
+  }
+
+  return groups;
+}
+
+export function usePeople(scope?: Scope) {
+  const [result, setResult] = useState<{ scope: Scope; people: Person[] }>();
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (!ids) return;
-    const profiles = collection(db, "profiles");
-    const groups = directory ? [query(profiles)] : [];
+    if (!scope) return;
+    setFailed(false);
+    const groups = profileQueries(scope);
 
-    if (!directory) {
-      for (let i = 0; i < ids.length; i += 30) {
-        groups.push(
-          query(profiles, where(documentId(), "in", ids.slice(i, i + 30))),
-        );
-      }
-    }
     if (!groups.length) {
-      setPeople([]);
+      setResult({ scope, people: [] });
 
       return;
     }
@@ -41,14 +50,20 @@ export function usePeople(ids: string[] | undefined, directory: boolean) {
             snapshot.docs.map((d) => ({ ...d.data(), id: d.id }) as Person),
           );
           if (results.size === groups.length)
-            setPeople([...results.values()].flat());
+            setResult({ scope, people: [...results.values()].flat() });
         },
         () => setFailed(true),
       ),
     );
 
     return () => stops.forEach((stop) => stop());
-  }, [directory, ids]);
+  }, [scope]);
+
+  // Не выдаём старый список друзей за пустой результат поиска по каталогу.
+  const people =
+    scope === "directory" && result?.scope !== scope
+      ? undefined
+      : result?.people;
 
   return { people, failed };
 }

@@ -1,30 +1,24 @@
-import type { RegisterForm } from "@/features/auth/sign-up/model/types.ts";
-import { Select, SelectItem } from "@heroui/react";
-import { useFormContext } from "react-hook-form";
-import { countries } from "@/features/auth/sign-up/model/constants.ts";
-import DateOfBirthField from "@/features/auth/sign-up/ui/location-fields/DateOfBirthField.tsx";
-import EmailField from "@/features/auth/sign-up/ui/location-fields/EmailField.tsx";
+import type { RegisterForm } from "../../model/types";
+import { Controller, useFormContext } from "react-hook-form";
+import DateOfBirthField from "./DateOfBirthField";
+import EmailField from "./EmailField";
+import CountrySelect from "@/entities/user/ui/CountrySelect";
 
-const LocationFields = () => {
-  const { register } = useFormContext<RegisterForm>();
+export default function LocationFields() {
+  const { control } = useFormContext<RegisterForm>();
 
   return (
     <>
       <DateOfBirthField />
-
-      <Select
-        label={"Страна проживания"}
-        placeholder={"Выберите страну"}
-        {...register("country", { required: false })}
-      >
-        {countries.map((country) => (
-          <SelectItem key={country.key}>{country.label}</SelectItem>
-        ))}
-      </Select>
-
+      <Controller
+        control={control}
+        defaultValue=""
+        name="country"
+        render={({ field }) => (
+          <CountrySelect value={field.value} onChange={field.onChange} />
+        )}
+      />
       <EmailField />
     </>
   );
-};
-
-export default LocationFields;
+}

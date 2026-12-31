@@ -1,3 +1,4 @@
+import { testAvatars } from "./avatars.mjs";
 // Run against the local demo project only.
 import assert from "node:assert/strict";
 import { initializeApp, deleteApp } from "firebase/app";
@@ -42,7 +43,7 @@ async function account(name) {
     crypto.randomUUID() + "@example.com",
     "test-12345",
   );
-  const profile = { name, surname: "", bio: "", avatarUrl: "" };
+  const profile = { name, surname: "", bio: "" };
   await setDoc(doc(db, "users", uid), {
     ...profile,
     email: "private@example.com",
@@ -59,6 +60,13 @@ async function account(name) {
 
 try {
   const [a, b, c] = await Promise.all(["Маша", "Антон", "Вера"].map(account));
+  await testAvatars(a, b, denied);
+  const details = { dateOfBirth: "2001-05-24", country: "ru" };
+  await updateDoc(doc(a.db, "users", a.uid), details);
+  for (const [key, value] of Object.entries(details)) {
+    await denied(updateDoc(doc(a.db, "profiles", a.uid), { [key]: value }));
+    assert.equal((await getDoc(doc(a.db, "users", a.uid))).get(key), value);
+  }
   const members = [a.uid, b.uid].sort();
   const ref = ({ db }) => doc(db, "friendships", members.join(":"));
   const messages = (user) => collection(ref(user), "messages");

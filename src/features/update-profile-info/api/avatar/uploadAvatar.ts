@@ -1,18 +1,19 @@
+import { collection, doc, writeBatch, deleteField } from "firebase/firestore";
 import { avatarCompress } from "./avatarCompress";
-import { formatAvatarName } from "./formatAvatarName";
-import { supabase } from "@/shared/config/supabase/config";
+import { db } from "@/shared/config/firebase/config";
+import { cacheAvatar } from "@/entities/user/api/avatar";
 
-export async function uploadAvatar(file: File, userId: string) {
-  if (!file.type.startsWith("image/"))
-    throw new Error("Файл не является изображением");
-  const compressed = await avatarCompress(file);
-  const path = formatAvatarName(crypto.randomUUID(), userId);
-  const bucket = supabase.storage.from("avatar");
-  const { error } = await bucket.upload(path, compressed, {
-    contentType: "image/webp",
+export async function uploadAvatar(file: File | null, uid: string) {
+  const ref = doc(db, "avatars", uid);
+  const batch = writeBatch(db);
+  const version = doc(collection(db, "avatars")).id;
+  const image = file ? await avatarCompress(file) : null;
+
+  if (image) batch.set(ref, { image, version });
+  else batch.delete(ref);
+  batch.update(doc(db, "profiles", uid), {
+    avatarVersion: image ? version : deleteField(),
   });
-
-  if (error) throw error;
-
-  return bucket.getPublicUrl(path).data.publicUrl;
+  await batch.commit();
+  cacheAvatar(uid, version, image);
 }

@@ -1,4 +1,5 @@
-import { Contact } from "@/entities/friend/model/useContacts";
+import type { Contact } from "@/entities/friend/model/useContacts";
+import { memo } from "react";
 import Portrait from "@/entities/user/ui/Portrait";
 import { fullName } from "@/entities/user/model/useUsername";
 import FriendActions from "@/features/manage-friend/ui/FriendActions";
@@ -10,7 +11,7 @@ const labels = {
   none: "",
 };
 
-export default function ContactRow({ person }: { person: Contact }) {
+function ContactRow({ person }: { person: Contact }) {
   return (
     <li className="flex flex-wrap items-center justify-between gap-4 border-b border-line py-5 last:border-none">
       <div className="flex min-w-0 flex-1 basis-52 items-center gap-4">
@@ -28,3 +29,5 @@ export default function ContactRow({ person }: { person: Contact }) {
     </li>
   );
 }
+
+export default memo(ContactRow);

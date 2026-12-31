@@ -1,4 +1,4 @@
-import { Outlet, useLocation, useSearchParams } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import BottomNavigation from "@/widgets/bottom-navigation/ui/BottomNavigation";
@@ -10,11 +10,7 @@ import { ThemeSwitch } from "@/app/hero-ui/theme-switch";
 
 function Workspace({ uid }: { uid: string }) {
   const { pathname } = useLocation();
-  const [params] = useSearchParams();
-  const state = useContacts(
-    uid,
-    pathname === "/friends" && params.get("tab") === "search",
-  );
+  const state = useContacts(uid, pathname === "/friends");
   const incoming = state.contacts.filter(
     (c) => c.relation === "incoming",
   ).length;

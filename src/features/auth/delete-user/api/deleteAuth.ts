@@ -1,7 +1,4 @@
-import {
-  deleteUserAccount,
-  deleteSupabaseAvatar,
-} from "@/features/auth/delete-user/api";
+import { deleteUserAccount } from "@/features/auth/delete-user/api";
 import { getAuthSession } from "@/shared/lib/auth";
 
 const deleteAuth = async (password: string) => {
@@ -13,7 +10,6 @@ const deleteAuth = async (password: string) => {
     }
 
     await deleteUserAccount(password, user);
-    await deleteSupabaseAvatar(user.uid);
 
     return { status: true };
   } catch (err: any) {
